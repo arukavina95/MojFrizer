@@ -7,10 +7,12 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { Skeleton } from '@/components/Skeleton';
 import { ErrorState } from '@/components/ErrorState';
+import { Card } from '@/components/Card';
 import { strings } from '@/lib/strings';
 import { useCart } from '@/lib/cart-context';
 import { useStaffZaUsluge, type Staff } from '@/lib/queries/staff';
 import { dohvatiSlobodneSlotove } from '@/lib/queries/schedule';
+import { useThemeColor } from '@/hooks/useThemeColor';
 
 function sljedecihNDana(n: number): string[] {
   const datumi: string[] = [];
@@ -35,6 +37,8 @@ export default function OdabirTerminaScreen() {
   const serviceIds = useMemo(() => [...new Set(items.map((i) => i.serviceId))], [items]);
   const [odabraniDatum, setOdabraniDatum] = useState(sljedecihNDana(1)[0]);
   const dani = useMemo(() => sljedecihNDana(21), []);
+  const primary = useThemeColor({}, 'primary');
+  const border = useThemeColor({}, 'border');
 
   const { data: kandidati } = useStaffZaUsluge(staffId ? [] : serviceIds);
   const kandidatIds: string[] = staffId ? [staffId] : (kandidati ?? []).map((s: Staff) => s.id);
@@ -95,7 +99,11 @@ export default function OdabirTerminaScreen() {
           return (
             <Pressable
               key={datum}
-              style={[styles.danItem, aktivan && styles.danItemAktivan]}
+              style={[
+                styles.danItem,
+                { borderColor: border },
+                aktivan && { backgroundColor: primary, borderColor: primary },
+              ]}
               onPress={() => setOdabraniDatum(datum)}
             >
               <ThemedText style={aktivan ? styles.danTekstAktivan : undefined}>{dan}</ThemedText>
@@ -123,8 +131,10 @@ export default function OdabirTerminaScreen() {
           ListEmptyComponent={<ThemedText style={styles.prazno}>Nema slobodnih termina ovog dana.</ThemedText>}
           numColumns={3}
           renderItem={({ item }) => (
-            <Pressable style={styles.slot} onPress={() => odaberiSlot(item.vrijeme, item.staffId)}>
-              <ThemedText>{item.vrijeme}</ThemedText>
+            <Pressable onPress={() => odaberiSlot(item.vrijeme, item.staffId)} style={styles.slotWrapper}>
+              <Card style={styles.slot}>
+                <ThemedText>{item.vrijeme}</ThemedText>
+              </Card>
             </Pressable>
           )}
         />
@@ -141,22 +151,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 8,
     marginRight: 8,
-    borderRadius: 10,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#ccc',
   },
-  danItemAktivan: { backgroundColor: '#111', borderColor: '#111' },
   danTekstAktivan: { color: '#fff' },
   list: { padding: 12, gap: 8 },
   prazno: { textAlign: 'center', marginTop: 24, opacity: 0.6 },
+  slotWrapper: { flex: 1, margin: 4 },
   slot: {
-    flex: 1,
-    margin: 4,
-    padding: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#ccc',
     alignItems: 'center',
   },
-  skeletonSlot: { width: '31%', height: 44, marginRight: '2%', marginBottom: 8, borderRadius: 8 },
+  skeletonSlot: { width: '31%', height: 44, marginRight: '2%', marginBottom: 8, borderRadius: 14 },
 });

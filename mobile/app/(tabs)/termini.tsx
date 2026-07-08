@@ -6,9 +6,11 @@ import { ThemedView } from '@/components/ThemedView';
 import { RequireAuthPrompt } from '@/components/RequireAuthPrompt';
 import { Skeleton } from '@/components/Skeleton';
 import { ErrorState } from '@/components/ErrorState';
+import { Card } from '@/components/Card';
 import { strings } from '@/lib/strings';
 import { useAuth } from '@/lib/auth-context';
 import { useMojiTermini, useOtkaziTermin, type MojTermin } from '@/lib/queries/bookings';
+import { useThemeColor } from '@/hooks/useThemeColor';
 
 const STATUS_LABELS: Record<string, string> = {
   pending: 'Na čekanju',
@@ -23,6 +25,18 @@ export default function MojiTerminiScreen() {
   const { data: termini, isLoading, isError, refetch } = useMojiTermini(session?.user.id);
   const otkaziTermin = useOtkaziTermin();
   const [otkazivanjeId, setOtkazivanjeId] = useState<string | null>(null);
+  const success = useThemeColor({}, 'success');
+  const warningColor = useThemeColor({}, 'warning');
+  const danger = useThemeColor({}, 'danger');
+  const muted = useThemeColor({}, 'textMuted');
+
+  const STATUS_COLORS: Record<string, string> = {
+    pending: warningColor,
+    confirmed: success,
+    cancelled: muted,
+    completed: muted,
+    no_show: danger,
+  };
 
   const danas = new Date().toISOString().slice(0, 10);
 
@@ -92,12 +106,14 @@ export default function MojiTerminiScreen() {
           ) : null
         }
         renderItem={({ item }) => (
-          <View style={styles.kartica}>
+          <Card style={styles.kartica}>
             <View style={styles.redak}>
               <ThemedText type="defaultSemiBold">
                 {item.datum} u {item.vrijeme_od.slice(0, 5)}
               </ThemedText>
-              <ThemedText style={styles.status}>{STATUS_LABELS[item.status] ?? item.status}</ThemedText>
+              <ThemedText style={[styles.status, { color: STATUS_COLORS[item.status] }]}>
+                {STATUS_LABELS[item.status] ?? item.status}
+              </ThemedText>
             </View>
             <ThemedText style={styles.frizer}>{item.staff?.ime ?? 'Frizer'}</ThemedText>
             {item.booking_items.map((stavka: MojTermin['booking_items'][number]) => (
@@ -114,11 +130,11 @@ export default function MojiTerminiScreen() {
                 {otkazivanjeId === item.id ? (
                   <ActivityIndicator size="small" />
                 ) : (
-                  <ThemedText style={styles.otkaziTekst}>{strings.mojiTermini.otkazi}</ThemedText>
+                  <ThemedText style={{ color: danger }}>{strings.mojiTermini.otkazi}</ThemedText>
                 )}
               </Pressable>
             )}
-          </View>
+          </Card>
         )}
         ListEmptyComponent={<ThemedText style={styles.prazno}>Još nemate rezervacija.</ThemedText>}
       />
@@ -132,20 +148,15 @@ const styles = StyleSheet.create({
   list: { padding: 16, gap: 8 },
   sekcija: { marginTop: 16, marginBottom: 6 },
   prazno: { textAlign: 'center', marginTop: 24, opacity: 0.6 },
-  skeletonKartica: { height: 90, borderRadius: 10 },
+  skeletonKartica: { height: 90, borderRadius: 16 },
   kartica: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 10,
-    padding: 12,
     marginBottom: 8,
     gap: 4,
   },
   redak: { flexDirection: 'row', justifyContent: 'space-between' },
-  status: { opacity: 0.7, fontSize: 13 },
+  status: { fontSize: 13, fontFamily: 'Nunito_700Bold' },
   frizer: { opacity: 0.7 },
   stavka: { fontSize: 14 },
-  ukupno: { marginTop: 4, fontWeight: '600' },
+  ukupno: { marginTop: 4, fontFamily: 'Nunito_700Bold' },
   otkaziButton: { marginTop: 8, alignItems: 'flex-start' },
-  otkaziTekst: { color: '#c0392b' },
 });

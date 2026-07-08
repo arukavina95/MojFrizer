@@ -25,8 +25,8 @@ export function ServiceVariations({ serviceId }: { serviceId: string }) {
   }
 
   return (
-    <div className="mt-2 border-t border-neutral-200 pt-2 pl-4 dark:border-neutral-800">
-      <p className="mb-1 text-xs font-semibold text-neutral-500">Varijacije</p>
+    <div className="mt-2 border-t border-warm-200 pt-2 pl-4 dark:border-warm-800">
+      <p className="mb-1 text-xs font-bold text-warm-600 dark:text-warm-400">Varijacije</p>
       <ul className="mb-2 flex flex-col gap-1">
         {variations?.map((v) => (
           <li key={v.id} className="flex items-center justify-between text-sm">
@@ -35,36 +35,36 @@ export function ServiceVariations({ serviceId }: { serviceId: string }) {
             </span>
             <button
               onClick={() => deleteVariation.mutate({ id: v.id, serviceId })}
-              className="text-xs text-red-600 hover:underline"
+              className="text-xs text-danger hover:underline"
             >
               Obriši
             </button>
           </li>
         ))}
-        {variations?.length === 0 && <li className="text-sm text-neutral-400">Nema varijacija.</li>}
+        {variations?.length === 0 && <li className="text-sm text-warm-400">Nema varijacija.</li>}
       </ul>
       <form onSubmit={handleAdd} className="flex gap-2">
         <input
-          className="w-32 rounded-md border border-neutral-300 px-2 py-1 text-sm"
+          className="w-32 rounded-md border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
           placeholder="Naziv"
           value={naziv}
           onChange={(e) => setNaziv(e.target.value)}
         />
         <input
-          className="w-20 rounded-md border border-neutral-300 px-2 py-1 text-sm"
+          className="w-20 rounded-md border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
           placeholder="Min"
           type="number"
           value={trajanjeMin}
           onChange={(e) => setTrajanjeMin(e.target.value)}
         />
         <input
-          className="w-20 rounded-md border border-neutral-300 px-2 py-1 text-sm"
+          className="w-20 rounded-md border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
           placeholder="Cijena"
           type="number"
           value={cijena}
           onChange={(e) => setCijena(e.target.value)}
         />
-        <button type="submit" className="rounded-md bg-neutral-900 px-3 py-1 text-sm text-white">
+        <button type="submit" className="rounded-xl bg-primary-500 px-3 py-1 text-sm font-bold text-white hover:bg-primary-600">
           Dodaj
         </button>
       </form>

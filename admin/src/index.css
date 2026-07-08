@@ -1,5 +1,33 @@
 @import "tailwindcss";
 
+@import "@fontsource/nunito/400.css";
+@import "@fontsource/nunito/600.css";
+@import "@fontsource/nunito/700.css";
+@import "@fontsource/nunito/800.css";
+
+@theme {
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary-50: #fdf3ee;
+  --color-primary-100: #f6e4d8;
+  --color-primary-300: #e8a688;
+  --color-primary-500: #d9704f;
+  --color-primary-600: #c15f3f;
+  --color-primary-700: #b85a3d;
+
+  --color-warm-50: #fffbf7;
+  --color-warm-100: #f6e4d8;
+  --color-warm-200: #ebdfd6;
+  --color-warm-400: #c4b2a7;
+  --color-warm-600: #8a7268;
+  --color-warm-800: #4a3b34;
+  --color-warm-900: #3d2e28;
+
+  --color-success: #7a9b6e;
+  --color-warning: #e0a85c;
+  --color-danger: #c2564a;
+}
+
 html,
 body,
 #root {
@@ -8,4 +36,13 @@ body,
 
 body {
   margin: 0;
+  background-color: var(--color-warm-50);
+  color: var(--color-warm-900);
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: #2a211d;
+    color: #f5eae3;
+  }
 }

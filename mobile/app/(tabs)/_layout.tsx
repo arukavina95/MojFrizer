@@ -9,10 +9,14 @@ import { strings } from '@/lib/strings';
 export default function TabLayout() {
   const colorScheme = useColorScheme();
 
+  const theme = Colors[colorScheme ?? 'light'];
+
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        tabBarActiveTintColor: theme.tint,
+        tabBarInactiveTintColor: theme.textMuted,
+        tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.border },
         headerShown: false,
       }}>
       <Tabs.Screen

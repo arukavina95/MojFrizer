@@ -1,16 +1,21 @@
 import { useState } from "react";
 import { Link } from "expo-router";
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
+import { ThemedView } from "@/components/ThemedView";
+import { Input } from "@/components/Input";
+import { Button } from "@/components/Button";
 import { strings } from "@/lib/strings";
 import { supabase } from "@/lib/supabase";
 import { prevediGresku } from "@/lib/prijevod-gresaka";
+import { useThemeColor } from "@/hooks/useThemeColor";
 
 export default function PrijavaScreen() {
   const [email, setEmail] = useState("");
   const [lozinka, setLozinka] = useState("");
   const [loading, setLoading] = useState(false);
   const [greska, setGreska] = useState<string | null>(null);
+  const danger = useThemeColor({}, "danger");
 
   async function handlePrijava() {
     setGreska(null);
@@ -21,55 +26,33 @@ export default function PrijavaScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <ThemedView style={styles.container}>
       <ThemedText type="title">{strings.auth.prijavaNaslov}</ThemedText>
 
-      <TextInput
-        style={styles.input}
+      <Input
         placeholder={strings.auth.email}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
         keyboardType="email-address"
       />
-      <TextInput
-        style={styles.input}
-        placeholder={strings.auth.lozinka}
-        value={lozinka}
-        onChangeText={setLozinka}
-        secureTextEntry
-      />
+      <Input placeholder={strings.auth.lozinka} value={lozinka} onChangeText={setLozinka} secureTextEntry />
 
-      {greska && <ThemedText style={styles.greska}>{greska}</ThemedText>}
+      {greska && <ThemedText style={{ color: danger }}>{greska}</ThemedText>}
 
-      <Pressable style={styles.button} onPress={handlePrijava} disabled={loading}>
-        {loading ? <ActivityIndicator color="#fff" /> : <ThemedText style={styles.buttonText}>{strings.auth.prijaviSe}</ThemedText>}
-      </Pressable>
+      <View style={styles.spacingTop}>
+        <Button title={strings.auth.prijaviSe} onPress={handlePrijava} loading={loading} />
+      </View>
 
       <Link href="/(auth)/registracija" style={styles.link}>
-        <ThemedText>{strings.auth.nemasRacun}</ThemedText>
+        <ThemedText type="link">{strings.auth.nemasRacun}</ThemedText>
       </Link>
-    </View>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: "center", padding: 24, gap: 12 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-  },
-  button: {
-    backgroundColor: "#111",
-    borderRadius: 8,
-    padding: 14,
-    alignItems: "center",
-    marginTop: 8,
-  },
-  buttonText: { color: "#fff", fontWeight: "600" },
+  spacingTop: { marginTop: 8 },
   link: { marginTop: 12, alignItems: "center" },
-  greska: { color: "#c0392b" },
 });

@@ -5,11 +5,14 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { Skeleton } from '@/components/Skeleton';
 import { ErrorState } from '@/components/ErrorState';
+import { Card } from '@/components/Card';
+import { Button } from '@/components/Button';
 import { strings } from '@/lib/strings';
 import { useAuth } from '@/lib/auth-context';
 import { useServices, type Service } from '@/lib/queries/services';
 import { useAktivnePromocije } from '@/lib/queries/promotions';
 import { useSljedeciTermin, type MojTermin } from '@/lib/queries/bookings';
+import { useThemeColor } from '@/hooks/useThemeColor';
 
 type Promotion = { id: string; naslov: string; opis: string | null };
 
@@ -19,19 +22,19 @@ export default function PocetnaScreen() {
   const { data: usluge, isLoading: uslugeUcitavanje, isError: uslugeGreska, refetch: ponoviUsluge } = useServices();
   const { data: promocije } = useAktivnePromocije();
   const { data: sljedeciTermin } = useSljedeciTermin(session?.user.id);
+  const primaryTint = useThemeColor({}, 'primaryTint');
+  const primary = useThemeColor({}, 'primary');
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <ThemedText type="title">{strings.pocetna.naslov}</ThemedText>
 
-      <Pressable style={styles.cta} onPress={() => router.push('/(tabs)/usluge')}>
-        <ThemedText style={styles.ctaTekst}>{strings.pocetna.rezervirajTermin}</ThemedText>
-      </Pressable>
+      <Button title={strings.pocetna.rezervirajTermin} onPress={() => router.push('/(tabs)/usluge')} style={styles.cta} />
 
       {sljedeciTermin && (
         <ThemedView style={styles.sekcija}>
           <ThemedText type="subtitle">{strings.pocetna.sljedeciTermin}</ThemedText>
-          <View style={styles.karticaTermin}>
+          <Card>
             <ThemedText type="defaultSemiBold">
               {sljedeciTermin.datum} u {sljedeciTermin.vrijeme_od.slice(0, 5)}
             </ThemedText>
@@ -39,7 +42,7 @@ export default function PocetnaScreen() {
             <ThemedText style={styles.opis}>
               {sljedeciTermin.booking_items.map((i: MojTermin['booking_items'][number]) => i.services?.naziv).join(', ')}
             </ThemedText>
-          </View>
+          </Card>
         </ThemedView>
       )}
 
@@ -47,10 +50,10 @@ export default function PocetnaScreen() {
         <ThemedView style={styles.sekcija}>
           <ThemedText type="subtitle">{strings.pocetna.promocije}</ThemedText>
           {promocije.map((p: Promotion) => (
-            <View key={p.id} style={styles.karticaPromo}>
+            <Card key={p.id} style={[styles.karticaPromo, { backgroundColor: primaryTint, borderColor: primary }]}>
               <ThemedText type="defaultSemiBold">{p.naslov}</ThemedText>
               {p.opis && <ThemedText style={styles.opis}>{p.opis}</ThemedText>}
-            </View>
+            </Card>
           ))}
         </ThemedView>
       )}
@@ -66,20 +69,18 @@ export default function PocetnaScreen() {
           <ErrorState poruka="Usluge se ne mogu učitati." onRetry={() => ponoviUsluge()} />
         ) : (
           (usluge ?? []).slice(0, 4).map((s: Service) => (
-            <Pressable
-              key={s.id}
-              style={styles.karticaUsluga}
-              onPress={() => router.push({ pathname: '/usluga/[id]', params: { id: s.id } })}
-            >
-              <ThemedText>{s.naziv}</ThemedText>
-              <ThemedText type="defaultSemiBold">{s.cijena} €</ThemedText>
+            <Pressable key={s.id} onPress={() => router.push({ pathname: '/usluga/[id]', params: { id: s.id } })}>
+              <Card style={styles.karticaUsluga}>
+                <ThemedText>{s.naziv}</ThemedText>
+                <ThemedText type="defaultSemiBold">{s.cijena} €</ThemedText>
+              </Card>
             </Pressable>
           ))
         )}
       </ThemedView>
 
       <Pressable style={styles.infoLink} onPress={() => router.push('/info')}>
-        <ThemedText>{strings.info.naslov}</ThemedText>
+        <ThemedText type="link">{strings.info.naslov}</ThemedText>
       </Pressable>
     </ScrollView>
   );
@@ -87,38 +88,15 @@ export default function PocetnaScreen() {
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 12 },
-  cta: {
-    backgroundColor: '#111',
-    borderRadius: 8,
-    padding: 16,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  ctaTekst: { color: '#fff', fontWeight: '600', fontSize: 16 },
+  cta: { marginTop: 8 },
   sekcija: { marginTop: 20, gap: 8 },
   opis: { opacity: 0.7 },
-  karticaTermin: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 10,
-    padding: 12,
-    gap: 2,
-  },
-  karticaPromo: {
-    borderWidth: 1,
-    borderColor: '#e0b84b',
-    backgroundColor: 'rgba(224,184,75,0.08)',
-    borderRadius: 10,
-    padding: 12,
-    gap: 2,
-  },
+  karticaPromo: { gap: 2 },
   karticaUsluga: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#ccc',
+    marginBottom: 8,
   },
   infoLink: { marginTop: 24, marginBottom: 8, alignItems: 'center' },
-  skeletonRedak: { height: 44, marginBottom: 8 },
+  skeletonRedak: { height: 44, marginBottom: 8, borderRadius: 16 },
 });

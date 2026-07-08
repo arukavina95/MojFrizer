@@ -5,9 +5,12 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet } from 'react-nati
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { CartBar } from '@/components/CartBar';
+import { Card } from '@/components/Card';
+import { Button } from '@/components/Button';
 import { strings } from '@/lib/strings';
 import { useService, useServiceVariations, type ServiceVariation } from '@/lib/queries/services';
 import { useCart } from '@/lib/cart-context';
+import { useThemeColor } from '@/hooks/useThemeColor';
 
 export default function UslugaDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -16,6 +19,7 @@ export default function UslugaDetailScreen() {
   const { addItem } = useCart();
   const router = useRouter();
   const [dodano, setDodano] = useState(false);
+  const warning = useThemeColor({}, 'warning');
 
   if (isLoading || !service) {
     return (
@@ -64,7 +68,7 @@ export default function UslugaDetailScreen() {
       )}
 
       {service.zahtijeva_konzultaciju && (
-        <ThemedText style={styles.upozorenje}>
+        <ThemedText style={[styles.upozorenje, { color: warning }]}>
           Ova usluga zahtijeva prethodnu konzultaciju sa salonom.
         </ThemedText>
       )}
@@ -73,23 +77,23 @@ export default function UslugaDetailScreen() {
         <ThemedView style={styles.varijacije}>
           <ThemedText type="subtitle">Odaberite varijaciju</ThemedText>
           {variations!.map((v: ServiceVariation) => (
-            <Pressable key={v.id} style={styles.varijacijaRed} onPress={() => dodajVarijaciju(v)}>
-              <ThemedText>{v.naziv}</ThemedText>
-              <ThemedText>
-                {v.trajanje_min} min — {v.cijena} €
-              </ThemedText>
+            <Pressable key={v.id} onPress={() => dodajVarijaciju(v)}>
+              <Card style={styles.varijacijaRed}>
+                <ThemedText>{v.naziv}</ThemedText>
+                <ThemedText>
+                  {v.trajanje_min} min — {v.cijena} €
+                </ThemedText>
+              </Card>
             </Pressable>
           ))}
         </ThemedView>
       ) : (
-        <Pressable style={styles.button} onPress={dodajOsnovnu}>
-          <ThemedText style={styles.buttonText}>{strings.usluge.dodajURezervaciju}</ThemedText>
-        </Pressable>
+        <Button title={strings.usluge.dodajURezervaciju} onPress={dodajOsnovnu} />
       )}
 
       {dodano && (
         <Pressable onPress={() => router.push('/rezervacija/frizer')}>
-          <ThemedText type="defaultSemiBold" style={styles.nastaviLink}>
+          <ThemedText type="link" style={styles.nastaviLink}>
             Dodano u rezervaciju — nastavi na odabir frizera →
           </ThemedText>
         </Pressable>
@@ -105,23 +109,13 @@ const styles = StyleSheet.create({
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   opis: { opacity: 0.7 },
   osnovno: { flexDirection: 'row', justifyContent: 'space-between' },
-  cijena: { fontWeight: '600' },
-  upozorenje: { color: '#b8860b' },
-  varijacije: { marginTop: 12, gap: 6 },
+  cijena: { fontFamily: 'Nunito_700Bold' },
+  upozorenje: {},
+  varijacije: { marginTop: 12, gap: 8 },
   varijacijaRed: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#ccc',
+    marginBottom: 0,
   },
-  button: {
-    backgroundColor: '#111',
-    borderRadius: 8,
-    padding: 14,
-    alignItems: 'center',
-    marginTop: 16,
-  },
-  buttonText: { color: '#fff', fontWeight: '600' },
   nastaviLink: { marginTop: 8, textAlign: 'center' },
 });

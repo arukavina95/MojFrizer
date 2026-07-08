@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { RequireAuthPrompt } from "@/components/RequireAuthPrompt";
+import { Skeleton } from "@/components/Skeleton";
+import { Input } from "@/components/Input";
+import { Button } from "@/components/Button";
 import { strings } from "@/lib/strings";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
@@ -35,7 +38,9 @@ export default function ProfilScreen() {
   if (isLoading) {
     return (
       <ThemedView style={styles.container}>
-        <ActivityIndicator />
+        <Skeleton style={styles.skeletonRedak} />
+        <Skeleton style={styles.skeletonRedak} />
+        <Skeleton style={styles.skeletonRedak} />
       </ThemedView>
     );
   }
@@ -44,30 +49,20 @@ export default function ProfilScreen() {
     <ThemedView style={styles.container}>
       <ThemedText type="title">{strings.profil.naslov}</ThemedText>
 
-      <TextInput style={styles.input} placeholder={strings.auth.ime} value={ime} onChangeText={setIme} />
-      <TextInput style={styles.input} placeholder={strings.auth.prezime} value={prezime} onChangeText={setPrezime} />
-      <TextInput
-        style={styles.input}
-        placeholder={strings.auth.telefon}
-        value={telefon}
-        onChangeText={setTelefon}
-        keyboardType="phone-pad"
-      />
+      <Input placeholder={strings.auth.ime} value={ime} onChangeText={setIme} />
+      <Input placeholder={strings.auth.prezime} value={prezime} onChangeText={setPrezime} />
+      <Input placeholder={strings.auth.telefon} value={telefon} onChangeText={setTelefon} keyboardType="phone-pad" />
 
-      <Pressable
-        style={styles.button}
-        onPress={() => updateProfile.mutate({ ime, prezime, telefon })}
-        disabled={updateProfile.isPending}
-      >
-        {updateProfile.isPending ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <ThemedText style={styles.buttonText}>Spremi</ThemedText>
-        )}
-      </Pressable>
+      <View style={styles.spacingTop}>
+        <Button
+          title="Spremi"
+          onPress={() => updateProfile.mutate({ ime, prezime, telefon })}
+          loading={updateProfile.isPending}
+        />
+      </View>
 
       <Pressable style={styles.infoLink} onPress={() => router.push('/info')}>
-        <ThemedText>{strings.info.naslov}</ThemedText>
+        <ThemedText type="link">{strings.info.naslov}</ThemedText>
       </Pressable>
 
       <Pressable style={styles.odjavaButton} onPress={() => supabase.auth.signOut()}>
@@ -79,21 +74,8 @@ export default function ProfilScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: "center", padding: 24, gap: 12 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-  },
-  button: {
-    backgroundColor: "#111",
-    borderRadius: 8,
-    padding: 14,
-    alignItems: "center",
-    marginTop: 8,
-  },
-  buttonText: { color: "#fff", fontWeight: "600" },
+  spacingTop: { marginTop: 8 },
+  skeletonRedak: { height: 48 },
   infoLink: { marginTop: 16, alignItems: "center" },
   odjavaButton: { marginTop: 12, alignItems: "center" },
 });

@@ -6,6 +6,7 @@ import { ThemedView } from '@/components/ThemedView';
 import { CartBar } from '@/components/CartBar';
 import { Skeleton } from '@/components/Skeleton';
 import { ErrorState } from '@/components/ErrorState';
+import { Card } from '@/components/Card';
 import { strings } from '@/lib/strings';
 import { useServices, type Service } from '@/lib/queries/services';
 
@@ -53,14 +54,15 @@ export default function UslugeScreen() {
             </ThemedText>
           ) : (
             <Pressable
-              style={styles.usluga}
               onPress={() => router.push({ pathname: '/usluga/[id]', params: { id: item.service.id } })}
             >
-              <View style={{ flex: 1 }}>
-                <ThemedText style={styles.uslugaNaziv}>{item.service.naziv}</ThemedText>
-                <ThemedText style={styles.uslugaMeta}>{item.service.trajanje_min} min</ThemedText>
-              </View>
-              <ThemedText style={styles.uslugaCijena}>{item.service.cijena} €</ThemedText>
+              <Card style={styles.usluga}>
+                <View style={{ flex: 1 }}>
+                  <ThemedText style={styles.uslugaNaziv}>{item.service.naziv}</ThemedText>
+                  <ThemedText style={styles.uslugaMeta}>{item.service.trajanje_min} min</ThemedText>
+                </View>
+                <ThemedText style={styles.uslugaCijena}>{item.service.cijena} €</ThemedText>
+              </Card>
             </Pressable>
           )
         }
@@ -74,16 +76,14 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { padding: 16, gap: 4 },
-  skeletonRedak: { height: 52, marginBottom: 8 },
-  kategorija: { marginTop: 16, marginBottom: 4 },
+  skeletonRedak: { height: 60, marginBottom: 8, borderRadius: 16 },
+  kategorija: { marginTop: 16, marginBottom: 6 },
   usluga: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#ccc',
+    marginBottom: 8,
   },
   uslugaNaziv: { fontSize: 16 },
   uslugaMeta: { fontSize: 13, opacity: 0.6 },
-  uslugaCijena: { fontSize: 16, fontWeight: '600' },
+  uslugaCijena: { fontFamily: 'Nunito_700Bold', fontSize: 16 },
 });

@@ -49,14 +49,14 @@ export default function InfoScreen() {
           }
         >
           <ThemedText type="subtitle">{strings.info.adresa}</ThemedText>
-          <ThemedText style={styles.link}>{settings.adresa}</ThemedText>
+          <ThemedText type="link">{settings.adresa}</ThemedText>
         </Pressable>
       )}
 
       {settings.telefon && (
         <Pressable onPress={() => Linking.openURL(`tel:${settings.telefon}`)}>
           <ThemedText type="subtitle">{strings.info.telefon}</ThemedText>
-          <ThemedText style={styles.link}>{settings.telefon}</ThemedText>
+          <ThemedText type="link">{settings.telefon}</ThemedText>
         </Pressable>
       )}
 
@@ -79,7 +79,6 @@ export default function InfoScreen() {
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 16 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  link: { color: '#2563eb', marginTop: 2 },
   sekcija: { gap: 4 },
   redak: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
   skeletonNaslov: { height: 32, width: '60%', marginBottom: 8 },

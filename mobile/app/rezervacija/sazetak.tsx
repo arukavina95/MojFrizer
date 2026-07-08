@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { RequireAuthPrompt } from '@/components/RequireAuthPrompt';
+import { Card } from '@/components/Card';
+import { Input } from '@/components/Input';
+import { Button } from '@/components/Button';
 import { strings } from '@/lib/strings';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-context';
 import { useCart } from '@/lib/cart-context';
 import { useStaffById } from '@/lib/queries/staff';
+import { useThemeColor } from '@/hooks/useThemeColor';
 
 export default function SazetakRezervacijeScreen() {
   const router = useRouter();
@@ -19,6 +23,8 @@ export default function SazetakRezervacijeScreen() {
   const { data: frizer } = useStaffById(staffId);
   const [posiljanje, setPosiljanje] = useState(false);
   const [greska, setGreska] = useState<string | null>(null);
+  const danger = useThemeColor({}, 'danger');
+  const warning = useThemeColor({}, 'warning');
 
   if (!session) {
     return <RequireAuthPrompt poruka="Prijavite se da dovršite rezervaciju." />;
@@ -57,42 +63,46 @@ export default function SazetakRezervacijeScreen() {
     <ScrollView contentContainerStyle={styles.container}>
       <ThemedText type="title">{strings.sazetak.naslov}</ThemedText>
 
-      {items.map((item, index) => (
-        <View key={index} style={styles.stavka}>
-          <ThemedText style={{ flex: 1 }}>{item.naziv}</ThemedText>
-          <ThemedText>{item.cijena} €</ThemedText>
-          <Pressable onPress={() => removeItem(index)} style={styles.ukloni}>
-            <ThemedText style={styles.ukloniTekst}>✕</ThemedText>
-          </Pressable>
-        </View>
-      ))}
+      <Card style={styles.kartica}>
+        {items.map((item, index) => (
+          <View key={index} style={styles.stavka}>
+            <ThemedText style={{ flex: 1 }}>{item.naziv}</ThemedText>
+            <ThemedText>{item.cijena} €</ThemedText>
+            <Pressable onPress={() => removeItem(index)} style={styles.ukloni}>
+              <ThemedText style={{ color: danger }}>✕</ThemedText>
+            </Pressable>
+          </View>
+        ))}
 
-      <View style={styles.redak}>
-        <ThemedText>Frizer</ThemedText>
-        <ThemedText type="defaultSemiBold">{frizer?.ime ?? '...'}</ThemedText>
-      </View>
-      <View style={styles.redak}>
-        <ThemedText>Termin</ThemedText>
-        <ThemedText type="defaultSemiBold">
-          {datum} u {vrijemeOd}
-        </ThemedText>
-      </View>
-      <View style={styles.redak}>
-        <ThemedText>{strings.sazetak.ukupnoTrajanje}</ThemedText>
-        <ThemedText type="defaultSemiBold">{ukupnoTrajanjeMin} min</ThemedText>
-      </View>
-      <View style={styles.redak}>
-        <ThemedText>{strings.sazetak.ukupnaCijena}</ThemedText>
-        <ThemedText type="defaultSemiBold">{ukupnaCijena} €</ThemedText>
-      </View>
+        <View style={styles.razdjelnik} />
+
+        <View style={styles.redak}>
+          <ThemedText>Frizer</ThemedText>
+          <ThemedText type="defaultSemiBold">{frizer?.ime ?? '...'}</ThemedText>
+        </View>
+        <View style={styles.redak}>
+          <ThemedText>Termin</ThemedText>
+          <ThemedText type="defaultSemiBold">
+            {datum} u {vrijemeOd}
+          </ThemedText>
+        </View>
+        <View style={styles.redak}>
+          <ThemedText>{strings.sazetak.ukupnoTrajanje}</ThemedText>
+          <ThemedText type="defaultSemiBold">{ukupnoTrajanjeMin} min</ThemedText>
+        </View>
+        <View style={styles.redak}>
+          <ThemedText>{strings.sazetak.ukupnaCijena}</ThemedText>
+          <ThemedText type="defaultSemiBold">{ukupnaCijena} €</ThemedText>
+        </View>
+      </Card>
 
       {imaKonzultaciju && (
-        <ThemedText style={styles.upozorenje}>
+        <ThemedText style={[styles.upozorenje, { color: warning }]}>
           Odabrane usluge zahtijevaju konzultaciju — rezervacija će biti na čekanju dok je salon ne potvrdi.
         </ThemedText>
       )}
 
-      <TextInput
+      <Input
         style={styles.napomena}
         placeholder={strings.sazetak.napomena}
         value={napomena}
@@ -100,11 +110,11 @@ export default function SazetakRezervacijeScreen() {
         multiline
       />
 
-      {greska && <ThemedText style={styles.greska}>{greska}</ThemedText>}
+      {greska && <ThemedText style={{ color: danger }}>{greska}</ThemedText>}
 
-      <Pressable style={styles.button} onPress={potvrdi} disabled={posiljanje}>
-        {posiljanje ? <ActivityIndicator color="#fff" /> : <ThemedText style={styles.buttonText}>{strings.sazetak.potvrdi}</ThemedText>}
-      </Pressable>
+      <View style={styles.spacingTop}>
+        <Button title={strings.sazetak.potvrdi} onPress={potvrdi} loading={posiljanje} />
+      </View>
     </ScrollView>
   );
 }
@@ -112,26 +122,12 @@ export default function SazetakRezervacijeScreen() {
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 10 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  kartica: { gap: 4 },
   stavka: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   ukloni: { padding: 4 },
-  ukloniTekst: { color: '#c0392b' },
-  redak: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
-  upozorenje: { color: '#b8860b', marginTop: 8 },
-  napomena: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 12,
-    minHeight: 60,
-    marginTop: 12,
-  },
-  greska: { color: '#c0392b' },
-  button: {
-    backgroundColor: '#111',
-    borderRadius: 8,
-    padding: 14,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  buttonText: { color: '#fff', fontWeight: '600' },
+  razdjelnik: { height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(128,128,128,0.3)', marginVertical: 8 },
+  redak: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
+  upozorenje: { marginTop: 4 },
+  napomena: { minHeight: 60, marginTop: 4, textAlignVertical: 'top' },
+  spacingTop: { marginTop: 4 },
 });

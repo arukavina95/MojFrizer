@@ -70,14 +70,14 @@ export function DodajRezervacijuModal({ datum, onClose }: { datum: string; onClo
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
       <form
         onSubmit={handleSubmit}
-        className="flex max-h-[85vh] w-[32rem] flex-col gap-3 overflow-y-auto rounded-md bg-white p-6 dark:bg-neutral-900"
+        className="flex max-h-[85vh] w-[32rem] flex-col gap-3 overflow-y-auto rounded-2xl bg-white p-6 dark:bg-warm-900"
       >
-        <h2 className="text-lg font-semibold">Ručno dodavanje rezervacije — {datum}</h2>
+        <h2 className="text-lg font-bold text-warm-900 dark:text-white">Ručno dodavanje rezervacije — {datum}</h2>
 
         <div className="flex flex-col">
-          <label className="text-xs text-neutral-500">Frizer</label>
+          <label className="text-xs text-warm-600 dark:text-warm-400">Frizer</label>
           <select
-            className="rounded-md border border-neutral-300 px-2 py-1 text-sm"
+            className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
             value={staffId}
             onChange={(e) => setStaffId(e.target.value)}
           >
@@ -91,17 +91,17 @@ export function DodajRezervacijuModal({ datum, onClose }: { datum: string; onClo
         </div>
 
         <div className="flex flex-col">
-          <label className="text-xs text-neutral-500">Vrijeme</label>
+          <label className="text-xs text-warm-600 dark:text-warm-400">Vrijeme</label>
           <input
             type="time"
-            className="rounded-md border border-neutral-300 px-2 py-1 text-sm"
+            className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
             value={vrijeme}
             onChange={(e) => setVrijeme(e.target.value)}
           />
         </div>
 
         <div>
-          <label className="text-xs text-neutral-500">Usluge</label>
+          <label className="text-xs text-warm-600 dark:text-warm-400">Usluge</label>
           <div className="mt-1 flex max-h-40 flex-col gap-1 overflow-y-auto">
             {services?.map((s) => (
               <label key={s.id} className="flex items-center gap-2 text-sm">
@@ -134,13 +134,13 @@ export function DodajRezervacijuModal({ datum, onClose }: { datum: string; onClo
         {tipKlijenta === "gost" ? (
           <div className="flex gap-2">
             <input
-              className="flex-1 rounded-md border border-neutral-300 px-2 py-1 text-sm"
+              className="flex-1 rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
               placeholder="Ime i prezime"
               value={klijentIme}
               onChange={(e) => setKlijentIme(e.target.value)}
             />
             <input
-              className="w-32 rounded-md border border-neutral-300 px-2 py-1 text-sm"
+              className="w-32 rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
               placeholder="Telefon"
               value={klijentTelefon}
               onChange={(e) => setKlijentTelefon(e.target.value)}
@@ -149,7 +149,7 @@ export function DodajRezervacijuModal({ datum, onClose }: { datum: string; onClo
         ) : (
           <div>
             <input
-              className="w-full rounded-md border border-neutral-300 px-2 py-1 text-sm"
+              className="w-full rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
               placeholder="Pretraži klijenta po imenu ili emailu"
               value={odabraniKlijentIme || pretraga}
               onChange={(e) => {
@@ -159,12 +159,12 @@ export function DodajRezervacijuModal({ datum, onClose }: { datum: string; onClo
               }}
             />
             {rezultatiPretrage && rezultatiPretrage.length > 0 && !odabraniKlijentId && (
-              <ul className="mt-1 flex flex-col gap-1 rounded-md border border-neutral-200 p-1 dark:border-neutral-800">
+              <ul className="mt-1 flex flex-col gap-1 rounded-xl border border-warm-200 p-1 dark:border-warm-800">
                 {rezultatiPretrage.map((k) => (
                   <li key={k.id}>
                     <button
                       type="button"
-                      className="w-full rounded px-2 py-1 text-left text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                      className="w-full rounded-lg px-2 py-1 text-left text-sm hover:bg-primary-50 dark:hover:bg-warm-800"
                       onClick={() => {
                         setOdabraniKlijentId(k.id);
                         setOdabraniKlijentIme(`${k.ime} ${k.prezime} (${k.email})`);
@@ -180,22 +180,22 @@ export function DodajRezervacijuModal({ datum, onClose }: { datum: string; onClo
         )}
 
         <textarea
-          className="rounded-md border border-neutral-300 px-2 py-1 text-sm"
+          className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
           placeholder="Napomena"
           value={napomena}
           onChange={(e) => setNapomena(e.target.value)}
         />
 
-        {greska && <p className="text-sm text-red-600">{greska}</p>}
+        {greska && <p className="text-sm text-danger">{greska}</p>}
 
         <div className="mt-2 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-md px-4 py-1.5 text-sm">
+          <button type="button" onClick={onClose} className="rounded-xl px-4 py-1.5 text-sm text-warm-600 dark:text-warm-400">
             Odustani
           </button>
           <button
             type="submit"
             disabled={createBooking.isPending}
-            className="rounded-md bg-neutral-900 px-4 py-1.5 text-sm text-white disabled:opacity-50"
+            className="rounded-xl bg-primary-500 px-4 py-1.5 text-sm font-bold text-white hover:bg-primary-600 disabled:opacity-50"
           >
             {createBooking.isPending ? "..." : "Dodaj rezervaciju"}
           </button>

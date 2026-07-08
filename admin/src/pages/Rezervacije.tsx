@@ -11,6 +11,14 @@ const STATUS_OPTIONS: { value: BookingStatus | ""; label: string }[] = [
   { value: "no_show", label: "Nije se pojavio/la" },
 ];
 
+const STATUS_BADGE: Record<string, string> = {
+  pending: "bg-warning/20 text-warning",
+  confirmed: "bg-success/20 text-success",
+  completed: "bg-warm-200 text-warm-600 dark:bg-warm-800 dark:text-warm-400",
+  cancelled: "bg-warm-200 text-warm-600 dark:bg-warm-800 dark:text-warm-400",
+  no_show: "bg-danger/20 text-danger",
+};
+
 export function Rezervacije() {
   const [status, setStatus] = useState<BookingStatus | "">("");
   const [datumOd, setDatumOd] = useState("");
@@ -25,11 +33,11 @@ export function Rezervacije() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{strings.nav.rezervacije}</h1>
+      <h1 className="text-2xl font-extrabold text-warm-900 dark:text-white">{strings.nav.rezervacije}</h1>
 
       <div className="flex flex-wrap gap-2">
         <select
-          className="rounded-md border border-neutral-300 px-2 py-1 text-sm"
+          className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
           value={status}
           onChange={(e) => setStatus(e.target.value as BookingStatus | "")}
         >
@@ -41,24 +49,24 @@ export function Rezervacije() {
         </select>
         <input
           type="date"
-          className="rounded-md border border-neutral-300 px-2 py-1 text-sm"
+          className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
           value={datumOd}
           onChange={(e) => setDatumOd(e.target.value)}
         />
         <input
           type="date"
-          className="rounded-md border border-neutral-300 px-2 py-1 text-sm"
+          className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
           value={datumDo}
           onChange={(e) => setDatumDo(e.target.value)}
         />
       </div>
 
-      {isLoading && <p className="text-sm text-neutral-500">Učitavanje...</p>}
+      {isLoading && <p className="text-sm text-warm-600">Učitavanje...</p>}
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-2xl border border-warm-200 bg-white p-4 dark:border-warm-800 dark:bg-warm-900">
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-neutral-200 dark:border-neutral-800">
+            <tr className="border-b border-warm-200 dark:border-warm-800">
               <th className="py-2 pr-4">Datum</th>
               <th className="py-2 pr-4">Vrijeme</th>
               <th className="py-2 pr-4">Frizer</th>
@@ -70,19 +78,23 @@ export function Rezervacije() {
           </thead>
           <tbody>
             {(termini ?? []).map((t) => (
-              <tr key={t.id} className="border-b border-neutral-100 dark:border-neutral-900">
+              <tr key={t.id} className="border-b border-warm-100 dark:border-warm-800">
                 <td className="py-2 pr-4">{t.datum}</td>
                 <td className="py-2 pr-4">{t.vrijeme_od.slice(0, 5)}</td>
                 <td className="py-2 pr-4">{t.staff?.ime}</td>
                 <td className="py-2 pr-4">{imeKlijenta(t)}</td>
                 <td className="py-2 pr-4">{t.booking_items.map((i) => i.services?.naziv).join(", ")}</td>
-                <td className="py-2 pr-4">{t.status}</td>
+                <td className="py-2 pr-4">
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_BADGE[t.status] ?? ""}`}>
+                    {STATUS_OPTIONS.find((o) => o.value === t.status)?.label ?? t.status}
+                  </span>
+                </td>
                 <td className="py-2 pr-4">
                   <div className="flex gap-2">
                     {t.status === "pending" && (
                       <button
                         onClick={() => updateStatus.mutate({ id: t.id, status: "confirmed" })}
-                        className="text-neutral-600 hover:underline"
+                        className="text-warm-600 hover:text-primary-600 hover:underline"
                       >
                         Potvrdi
                       </button>
@@ -91,19 +103,19 @@ export function Rezervacije() {
                       <>
                         <button
                           onClick={() => updateStatus.mutate({ id: t.id, status: "completed" })}
-                          className="text-neutral-600 hover:underline"
+                          className="text-warm-600 hover:text-primary-600 hover:underline"
                         >
                           Odrađeno
                         </button>
                         <button
                           onClick={() => updateStatus.mutate({ id: t.id, status: "no_show" })}
-                          className="text-neutral-600 hover:underline"
+                          className="text-warm-600 hover:text-primary-600 hover:underline"
                         >
                           Nije došao
                         </button>
                         <button
                           onClick={() => updateStatus.mutate({ id: t.id, status: "cancelled" })}
-                          className="text-red-600 hover:underline"
+                          className="text-danger hover:underline"
                         >
                           Otkaži
                         </button>
@@ -115,7 +127,7 @@ export function Rezervacije() {
             ))}
           </tbody>
         </table>
-        {termini?.length === 0 && <p className="mt-4 text-sm text-neutral-400">Nema rezervacija za odabrane filtere.</p>}
+        {termini?.length === 0 && <p className="mt-4 text-sm text-warm-400">Nema rezervacija za odabrane filtere.</p>}
       </div>
     </div>
   );

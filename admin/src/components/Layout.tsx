@@ -16,8 +16,8 @@ const navItems = [
 export function Layout() {
   return (
     <div className="flex h-full min-h-screen">
-      <aside className="w-64 shrink-0 border-r border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900">
-        <div className="mb-6 px-2 text-lg font-semibold">MojFrizer</div>
+      <aside className="w-64 shrink-0 border-r border-warm-200 bg-white p-4 dark:border-warm-800 dark:bg-warm-900">
+        <div className="mb-6 px-2 text-lg font-bold text-primary-600">MojFrizer</div>
         <nav className="flex flex-col gap-1">
           {navItems.map((item) => (
             <NavLink
@@ -25,10 +25,10 @@ export function Layout() {
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `rounded-md px-3 py-2 text-sm ${
+                `rounded-xl px-3 py-2 text-sm font-semibold ${
                   isActive
-                    ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
-                    : "text-neutral-700 hover:bg-neutral-200 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                    ? "bg-primary-500 text-white"
+                    : "text-warm-800 hover:bg-primary-50 dark:text-warm-400 dark:hover:bg-warm-800"
                 }`
               }
             >
@@ -38,7 +38,7 @@ export function Layout() {
         </nav>
         <button
           onClick={() => supabase.auth.signOut()}
-          className="mt-6 w-full rounded-md px-3 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-200 dark:text-neutral-300 dark:hover:bg-neutral-800"
+          className="mt-6 w-full rounded-xl px-3 py-2 text-left text-sm text-warm-800 hover:bg-primary-50 dark:text-warm-400 dark:hover:bg-warm-800"
         >
           {strings.nav.odjava}
         </button>

@@ -6,15 +6,19 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { Skeleton } from '@/components/Skeleton';
 import { ErrorState } from '@/components/ErrorState';
+import { Card } from '@/components/Card';
 import { strings } from '@/lib/strings';
 import { useStaffZaUsluge, type Staff } from '@/lib/queries/staff';
 import { useCart } from '@/lib/cart-context';
+import { useThemeColor } from '@/hooks/useThemeColor';
 
 export default function OdabirFrizeraScreen() {
   const router = useRouter();
   const { items, setStaffId } = useCart();
   const serviceIds = useMemo(() => [...new Set(items.map((i) => i.serviceId))], [items]);
   const { data: staff, isLoading, isError, refetch } = useStaffZaUsluge(serviceIds);
+  const primaryTint = useThemeColor({}, 'primaryTint');
+  const fotoPlaceholderColor = useThemeColor({}, 'border');
 
   if (items.length === 0) {
     return (
@@ -50,24 +54,28 @@ export default function OdabirFrizeraScreen() {
         data={staff ?? []}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
-          <Pressable style={styles.bilokoji} onPress={() => odaberi(null)}>
-            <ThemedText type="defaultSemiBold">{strings.frizeri.bilokojiFrizer}</ThemedText>
+          <Pressable onPress={() => odaberi(null)}>
+            <Card style={[styles.bilokoji, { backgroundColor: primaryTint }]}>
+              <ThemedText type="defaultSemiBold">{strings.frizeri.bilokojiFrizer}</ThemedText>
+            </Card>
           </Pressable>
         }
         ListEmptyComponent={
           <ThemedText style={styles.prazno}>Nijedan frizer trenutno ne radi sve odabrane usluge.</ThemedText>
         }
         renderItem={({ item }: { item: Staff }) => (
-          <Pressable style={styles.kartica} onPress={() => odaberi(item.id)}>
-            {item.foto_url ? (
-              <Image source={{ uri: item.foto_url }} style={styles.foto} />
-            ) : (
-              <View style={[styles.foto, styles.fotoPlaceholder]} />
-            )}
-            <View style={{ flex: 1 }}>
-              <ThemedText type="defaultSemiBold">{item.ime}</ThemedText>
-              {item.bio && <ThemedText style={styles.bio}>{item.bio}</ThemedText>}
-            </View>
+          <Pressable onPress={() => odaberi(item.id)}>
+            <Card style={styles.kartica}>
+              {item.foto_url ? (
+                <Image source={{ uri: item.foto_url }} style={styles.foto} />
+              ) : (
+                <View style={[styles.foto, { backgroundColor: fotoPlaceholderColor }]} />
+              )}
+              <View style={{ flex: 1 }}>
+                <ThemedText type="defaultSemiBold">{item.ime}</ThemedText>
+                {item.bio && <ThemedText style={styles.bio}>{item.bio}</ThemedText>}
+              </View>
+            </Card>
           </Pressable>
         )}
       />
@@ -81,24 +89,15 @@ const styles = StyleSheet.create({
   list: { padding: 16, gap: 10 },
   prazno: { textAlign: 'center', marginTop: 24, opacity: 0.6 },
   bilokoji: {
-    padding: 14,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#ccc',
     alignItems: 'center',
     marginBottom: 8,
   },
   kartica: {
     flexDirection: 'row',
     gap: 12,
-    padding: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#ccc',
     alignItems: 'center',
   },
   foto: { width: 56, height: 56, borderRadius: 28 },
-  fotoPlaceholder: { backgroundColor: '#ddd' },
   bio: { fontSize: 13, opacity: 0.7 },
-  skeletonKartica: { height: 80, borderRadius: 10 },
+  skeletonKartica: { height: 80, borderRadius: 16 },
 });

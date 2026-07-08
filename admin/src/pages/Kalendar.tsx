@@ -10,11 +10,11 @@ const GRID_TOTAL_MIN = GRID_END_MIN - GRID_START_MIN;
 const GRID_VISINA_PX = 840;
 
 const STATUS_BOJA: Record<string, string> = {
-  pending: "bg-amber-200 border-amber-400 dark:bg-amber-900 dark:border-amber-700",
-  confirmed: "bg-emerald-200 border-emerald-400 dark:bg-emerald-900 dark:border-emerald-700",
-  cancelled: "bg-neutral-200 border-neutral-400 text-neutral-500 line-through dark:bg-neutral-800",
-  completed: "bg-sky-200 border-sky-400 dark:bg-sky-900 dark:border-sky-700",
-  no_show: "bg-red-200 border-red-400 dark:bg-red-900 dark:border-red-700",
+  pending: "bg-warning/20 border-warning",
+  confirmed: "bg-success/20 border-success",
+  cancelled: "bg-warm-200 border-warm-400 text-warm-600 line-through dark:bg-warm-800 dark:border-warm-700",
+  completed: "bg-primary-100 border-primary-300",
+  no_show: "bg-danger/20 border-danger",
 };
 
 function vrijemeUMinute(v: string): number {
@@ -40,28 +40,28 @@ export function Kalendar() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">{strings.nav.kalendar}</h1>
-        <button onClick={() => setPrikaziModal(true)} className="rounded-md bg-neutral-900 px-4 py-1.5 text-sm text-white">
+        <h1 className="text-2xl font-extrabold text-warm-900 dark:text-white">{strings.nav.kalendar}</h1>
+        <button onClick={() => setPrikaziModal(true)} className="rounded-xl bg-primary-500 px-4 py-1.5 text-sm font-bold text-white hover:bg-primary-600">
           + Dodaj rezervaciju
         </button>
       </div>
 
       <div className="flex items-center gap-2">
-        <button onClick={() => pomakniDatum(-1)} className="rounded-md border border-neutral-300 px-2 py-1 text-sm">
+        <button onClick={() => pomakniDatum(-1)} className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800">
           ←
         </button>
         <input
           type="date"
-          className="rounded-md border border-neutral-300 px-2 py-1 text-sm"
+          className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
           value={datum}
           onChange={(e) => setDatum(e.target.value)}
         />
-        <button onClick={() => pomakniDatum(1)} className="rounded-md border border-neutral-300 px-2 py-1 text-sm">
+        <button onClick={() => pomakniDatum(1)} className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800">
           →
         </button>
         <button
           onClick={() => setDatum(new Date().toISOString().slice(0, 10))}
-          className="rounded-md border border-neutral-300 px-2 py-1 text-sm"
+          className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800"
         >
           Danas
         </button>
@@ -72,7 +72,7 @@ export function Kalendar() {
           {Array.from({ length: (GRID_END_MIN - GRID_START_MIN) / 60 + 1 }).map((_, i) => (
             <div
               key={i}
-              className="absolute text-xs text-neutral-400"
+              className="absolute text-xs text-warm-400"
               style={{ top: (i * 60 * GRID_VISINA_PX) / GRID_TOTAL_MIN }}
             >
               {String(8 + i).padStart(2, "0")}:00
@@ -84,9 +84,9 @@ export function Kalendar() {
           const terminiFrizera = (termini ?? []).filter((t) => t.staff_id === s.id);
           return (
             <div key={s.id} className="w-48 shrink-0">
-              <p className="mb-1 text-center text-sm font-medium">{s.ime}</p>
+              <p className="mb-1 text-center text-sm font-semibold">{s.ime}</p>
               <div
-                className="relative rounded-md border border-neutral-200 dark:border-neutral-800"
+                className="relative rounded-2xl border border-warm-200 dark:border-warm-800"
                 style={{ height: GRID_VISINA_PX }}
               >
                 {terminiFrizera.map((t) => {
@@ -98,12 +98,12 @@ export function Kalendar() {
                     <button
                       key={t.id}
                       onClick={() => setOdabraniTermin(t)}
-                      className={`absolute left-0.5 right-0.5 overflow-hidden rounded border px-1 py-0.5 text-left text-xs ${
+                      className={`absolute left-0.5 right-0.5 overflow-hidden rounded-lg border px-1 py-0.5 text-left text-xs ${
                         STATUS_BOJA[t.status] ?? ""
                       }`}
                       style={{ top, height }}
                     >
-                      <div className="font-medium">{t.vrijeme_od.slice(0, 5)}</div>
+                      <div className="font-semibold">{t.vrijeme_od.slice(0, 5)}</div>
                       <div>{imeKlijenta(t)}</div>
                     </button>
                   );
@@ -119,14 +119,14 @@ export function Kalendar() {
       {odabraniTermin && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setOdabraniTermin(null)}>
           <div
-            className="flex w-96 flex-col gap-2 rounded-md bg-white p-6 dark:bg-neutral-900"
+            className="flex w-96 flex-col gap-2 rounded-2xl bg-white p-6 dark:bg-warm-900"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 className="text-lg font-semibold">
+            <h2 className="text-lg font-bold">
               {odabraniTermin.vrijeme_od.slice(0, 5)}–{odabraniTermin.vrijeme_do.slice(0, 5)} — {odabraniTermin.staff?.ime}
             </h2>
             <p className="text-sm">{imeKlijenta(odabraniTermin)}</p>
-            {odabraniTermin.klijent_telefon && <p className="text-sm text-neutral-500">{odabraniTermin.klijent_telefon}</p>}
+            {odabraniTermin.klijent_telefon && <p className="text-sm text-warm-600 dark:text-warm-400">{odabraniTermin.klijent_telefon}</p>}
             <ul className="text-sm">
               {odabraniTermin.booking_items.map((it) => (
                 <li key={it.id}>
@@ -136,10 +136,10 @@ export function Kalendar() {
               ))}
             </ul>
             {odabraniTermin.napomena_klijenta && (
-              <p className="text-sm italic text-neutral-500">„{odabraniTermin.napomena_klijenta}"</p>
+              <p className="text-sm italic text-warm-600 dark:text-warm-400">„{odabraniTermin.napomena_klijenta}"</p>
             )}
             <p className="text-sm">
-              Status: <span className="font-medium">{odabraniTermin.status}</span>
+              Status: <span className="font-semibold">{odabraniTermin.status}</span>
             </p>
 
             <div className="mt-2 flex flex-wrap gap-2">
@@ -168,7 +168,7 @@ export function Kalendar() {
               )}
             </div>
 
-            <button onClick={() => setOdabraniTermin(null)} className="mt-2 text-sm text-neutral-500">
+            <button onClick={() => setOdabraniTermin(null)} className="mt-2 text-sm text-warm-600 dark:text-warm-400">
               Zatvori
             </button>
           </div>
@@ -190,8 +190,8 @@ function ActionButton({
   return (
     <button
       onClick={onClick}
-      className={`rounded-md px-3 py-1 text-sm ${
-        variant === "opasno" ? "bg-red-600 text-white" : "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
+      className={`rounded-lg px-3 py-1 text-sm font-semibold ${
+        variant === "opasno" ? "bg-danger text-white" : "bg-primary-500 text-white hover:bg-primary-600"
       }`}
     >
       {label}

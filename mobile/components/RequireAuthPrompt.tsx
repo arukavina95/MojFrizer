@@ -8,7 +8,7 @@ export function RequireAuthPrompt({ poruka }: { poruka: string }) {
     <ThemedView style={styles.container}>
       <ThemedText style={styles.poruka}>{poruka}</ThemedText>
       <Link href="/(auth)/prijava">
-        <ThemedText type="defaultSemiBold">Prijavi se</ThemedText>
+        <ThemedText type="link">Prijavi se</ThemedText>
       </Link>
     </ThemedView>
   );

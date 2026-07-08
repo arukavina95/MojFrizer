@@ -19,7 +19,7 @@ import {
 
 export function StaffDetail({ staffId }: { staffId: string }) {
   return (
-    <div className="mt-2 flex flex-col gap-4 border-t border-neutral-200 pt-3 pl-4 dark:border-neutral-800">
+    <div className="mt-2 flex flex-col gap-4 border-t border-warm-200 pt-3 pl-4 dark:border-warm-800">
       <ServiceAssignment staffId={staffId} />
       <WorkHoursEditor staffId={staffId} />
       <BreaksEditor staffId={staffId} />
@@ -35,7 +35,7 @@ function ServiceAssignment({ staffId }: { staffId: string }) {
 
   return (
     <div>
-      <p className="mb-1 text-xs font-semibold text-neutral-500">Usluge koje radi</p>
+      <p className="mb-1 text-xs font-bold text-warm-600 dark:text-warm-400">Usluge koje radi</p>
       <div className="flex flex-wrap gap-3">
         {services?.map((s) => {
           const assigned = assignedIds?.includes(s.id) ?? false;
@@ -64,7 +64,7 @@ function WorkHoursEditor({ staffId }: { staffId: string }) {
 
   return (
     <div>
-      <p className="mb-1 text-xs font-semibold text-neutral-500">Radno vrijeme</p>
+      <p className="mb-1 text-xs font-bold text-warm-600 dark:text-warm-400">Radno vrijeme</p>
       <div className="flex flex-col gap-1">
         {DANI.map((dan) => {
           const entry = byDan[dan];
@@ -103,14 +103,14 @@ function DanRow({
   return (
     <div className="flex items-center gap-2 text-sm">
       <span className="w-24">{DAN_LABELS[dan]}</span>
-      <input type="time" className="rounded-md border border-neutral-300 px-1 py-0.5 text-sm" value={odVal} onChange={(e) => setOdVal(e.target.value)} />
+      <input type="time" className="rounded-lg border border-warm-200 px-1 py-0.5 text-sm dark:border-warm-800 dark:bg-warm-900" value={odVal} onChange={(e) => setOdVal(e.target.value)} />
       <span>—</span>
-      <input type="time" className="rounded-md border border-neutral-300 px-1 py-0.5 text-sm" value={doVal} onChange={(e) => setDoVal(e.target.value)} />
-      <button onClick={() => onSave(odVal, doVal)} className="text-neutral-600 hover:underline">
+      <input type="time" className="rounded-lg border border-warm-200 px-1 py-0.5 text-sm dark:border-warm-800 dark:bg-warm-900" value={doVal} onChange={(e) => setDoVal(e.target.value)} />
+      <button onClick={() => onSave(odVal, doVal)} className="text-warm-600 hover:text-primary-600 hover:underline">
         Spremi
       </button>
       {onRemove && (
-        <button onClick={onRemove} className="text-red-600 hover:underline">
+        <button onClick={onRemove} className="text-danger hover:underline">
           Ne radi
         </button>
       )}
@@ -129,30 +129,30 @@ function BreaksEditor({ staffId }: { staffId: string }) {
 
   return (
     <div>
-      <p className="mb-1 text-xs font-semibold text-neutral-500">Pauze</p>
+      <p className="mb-1 text-xs font-bold text-warm-600 dark:text-warm-400">Pauze</p>
       <ul className="mb-2 flex flex-col gap-1 text-sm">
         {breaks?.map((b) => (
           <li key={b.id} className="flex items-center justify-between">
             <span>
               {DAN_LABELS[b.dan]}: {b.od.slice(0, 5)}–{b.do_vrijeme.slice(0, 5)}
             </span>
-            <button onClick={() => deleteBreak.mutate(b.id)} className="text-xs text-red-600 hover:underline">
+            <button onClick={() => deleteBreak.mutate(b.id)} className="text-xs text-danger hover:underline">
               Obriši
             </button>
           </li>
         ))}
       </ul>
       <div className="flex items-center gap-2 text-sm">
-        <select className="rounded-md border border-neutral-300 px-1 py-0.5" value={dan} onChange={(e) => setDan(e.target.value as DanUTjednu)}>
+        <select className="rounded-lg border border-warm-200 px-1 py-0.5 dark:border-warm-800 dark:bg-warm-900" value={dan} onChange={(e) => setDan(e.target.value as DanUTjednu)}>
           {DANI.map((d) => (
             <option key={d} value={d}>
               {DAN_LABELS[d]}
             </option>
           ))}
         </select>
-        <input type="time" className="rounded-md border border-neutral-300 px-1 py-0.5" value={od} onChange={(e) => setOd(e.target.value)} />
-        <input type="time" className="rounded-md border border-neutral-300 px-1 py-0.5" value={doVrijeme} onChange={(e) => setDoVrijeme(e.target.value)} />
-        <button onClick={() => addBreak.mutate({ dan, od, doVrijeme })} className="rounded-md bg-neutral-900 px-3 py-1 text-white">
+        <input type="time" className="rounded-lg border border-warm-200 px-1 py-0.5 dark:border-warm-800 dark:bg-warm-900" value={od} onChange={(e) => setOd(e.target.value)} />
+        <input type="time" className="rounded-lg border border-warm-200 px-1 py-0.5 dark:border-warm-800 dark:bg-warm-900" value={doVrijeme} onChange={(e) => setDoVrijeme(e.target.value)} />
+        <button onClick={() => addBreak.mutate({ dan, od, doVrijeme })} className="rounded-lg bg-primary-500 px-3 py-1 text-white hover:bg-primary-600">
           Dodaj
         </button>
       </div>
@@ -170,27 +170,27 @@ function VacationsEditor({ staffId }: { staffId: string }) {
 
   return (
     <div>
-      <p className="mb-1 text-xs font-semibold text-neutral-500">Godišnji odmori</p>
+      <p className="mb-1 text-xs font-bold text-warm-600 dark:text-warm-400">Godišnji odmori</p>
       <ul className="mb-2 flex flex-col gap-1 text-sm">
         {vacations?.map((v) => (
           <li key={v.id} className="flex items-center justify-between">
             <span>
               {v.od_datuma} – {v.do_datuma}
             </span>
-            <button onClick={() => deleteVacation.mutate(v.id)} className="text-xs text-red-600 hover:underline">
+            <button onClick={() => deleteVacation.mutate(v.id)} className="text-xs text-danger hover:underline">
               Obriši
             </button>
           </li>
         ))}
       </ul>
       <div className="flex items-center gap-2 text-sm">
-        <input type="date" className="rounded-md border border-neutral-300 px-1 py-0.5" value={odDatuma} onChange={(e) => setOdDatuma(e.target.value)} />
-        <input type="date" className="rounded-md border border-neutral-300 px-1 py-0.5" value={doDatuma} onChange={(e) => setDoDatuma(e.target.value)} />
+        <input type="date" className="rounded-lg border border-warm-200 px-1 py-0.5 dark:border-warm-800 dark:bg-warm-900" value={odDatuma} onChange={(e) => setOdDatuma(e.target.value)} />
+        <input type="date" className="rounded-lg border border-warm-200 px-1 py-0.5 dark:border-warm-800 dark:bg-warm-900" value={doDatuma} onChange={(e) => setDoDatuma(e.target.value)} />
         <button
           onClick={() => {
             if (odDatuma && doDatuma) addVacation.mutate({ odDatuma, doDatuma });
           }}
-          className="rounded-md bg-neutral-900 px-3 py-1 text-white"
+          className="rounded-lg bg-primary-500 px-3 py-1 text-white hover:bg-primary-600"
         >
           Dodaj
         </button>

@@ -38,75 +38,75 @@ export function Promocije() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{strings.nav.promocije}</h1>
+      <h1 className="text-2xl font-extrabold text-warm-900 dark:text-white">{strings.nav.promocije}</h1>
 
-      <form onSubmit={handleCreate} className="flex flex-wrap items-end gap-2 rounded-md border border-neutral-200 p-4 dark:border-neutral-800">
+      <form onSubmit={handleCreate} className="flex flex-wrap items-end gap-2 rounded-2xl border border-warm-200 bg-white p-4 dark:border-warm-800 dark:bg-warm-900">
         <div className="flex flex-col">
-          <label className="text-xs text-neutral-500">Naslov</label>
+          <label className="text-xs text-warm-600 dark:text-warm-400">Naslov</label>
           <input
-            className="rounded-md border border-neutral-300 px-2 py-1 text-sm"
+            className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
             value={form.naslov}
             onChange={(e) => setForm({ ...form, naslov: e.target.value })}
           />
         </div>
         <div className="flex flex-col">
-          <label className="text-xs text-neutral-500">Opis</label>
+          <label className="text-xs text-warm-600 dark:text-warm-400">Opis</label>
           <input
-            className="w-64 rounded-md border border-neutral-300 px-2 py-1 text-sm"
+            className="w-64 rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
             value={form.opis}
             onChange={(e) => setForm({ ...form, opis: e.target.value })}
           />
         </div>
         <div className="flex flex-col">
-          <label className="text-xs text-neutral-500">Vrijedi od</label>
+          <label className="text-xs text-warm-600 dark:text-warm-400">Vrijedi od</label>
           <input
             type="date"
-            className="rounded-md border border-neutral-300 px-2 py-1 text-sm"
+            className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
             value={form.vrijedi_od}
             onChange={(e) => setForm({ ...form, vrijedi_od: e.target.value })}
           />
         </div>
         <div className="flex flex-col">
-          <label className="text-xs text-neutral-500">Vrijedi do</label>
+          <label className="text-xs text-warm-600 dark:text-warm-400">Vrijedi do</label>
           <input
             type="date"
-            className="rounded-md border border-neutral-300 px-2 py-1 text-sm"
+            className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
             value={form.vrijedi_do}
             onChange={(e) => setForm({ ...form, vrijedi_do: e.target.value })}
           />
         </div>
         <div className="flex flex-col">
-          <label className="text-xs text-neutral-500">URL slike</label>
+          <label className="text-xs text-warm-600 dark:text-warm-400">URL slike</label>
           <input
-            className="w-48 rounded-md border border-neutral-300 px-2 py-1 text-sm"
+            className="w-48 rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
             value={form.slika_url}
             onChange={(e) => setForm({ ...form, slika_url: e.target.value })}
           />
         </div>
-        <button type="submit" className="rounded-md bg-neutral-900 px-4 py-1.5 text-sm text-white">
+        <button type="submit" className="rounded-xl bg-primary-500 px-4 py-1.5 text-sm font-bold text-white hover:bg-primary-600">
           Dodaj promociju
         </button>
       </form>
 
-      {greska && <p className="text-sm text-red-600">{greska}</p>}
-      {isLoading && <p className="text-sm text-neutral-500">Učitavanje...</p>}
+      {greska && <p className="text-sm text-danger">{greska}</p>}
+      {isLoading && <p className="text-sm text-warm-600">Učitavanje...</p>}
 
       <ul className="flex flex-col gap-2">
         {promotions?.map((p) => {
           const istekla = p.vrijedi_do !== null && p.vrijedi_do < danas;
           return (
-            <li key={p.id} className="rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
+            <li key={p.id} className="rounded-2xl border border-warm-200 bg-white p-3 dark:border-warm-800 dark:bg-warm-900">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="font-medium">{p.naslov}</span>
-                  {p.opis && <span className="text-sm text-neutral-500"> — {p.opis}</span>}
+                  <span className="font-semibold">{p.naslov}</span>
+                  {p.opis && <span className="text-sm text-warm-600 dark:text-warm-400"> — {p.opis}</span>}
                   {(p.vrijedi_od || p.vrijedi_do) && (
-                    <span className="text-sm text-neutral-500">
+                    <span className="text-sm text-warm-600 dark:text-warm-400">
                       {" "}
                       ({p.vrijedi_od ?? "…"} – {p.vrijedi_do ?? "…"})
                     </span>
                   )}
-                  {istekla && <span className="text-sm text-amber-600"> — istekla</span>}
+                  {istekla && <span className="text-sm text-warning"> — istekla</span>}
                 </div>
                 <div className="flex gap-2 text-sm">
                   {!istekla && (
@@ -117,7 +117,7 @@ export function Promocije() {
                           updates: { vrijedi_do: danas },
                         })
                       }
-                      className="text-neutral-600 hover:underline"
+                      className="text-warm-600 hover:text-primary-600 hover:underline"
                     >
                       Deaktiviraj
                     </button>
@@ -126,7 +126,7 @@ export function Promocije() {
                     onClick={() => {
                       if (confirm(`Obrisati promociju "${p.naslov}"?`)) deletePromotion.mutate(p.id);
                     }}
-                    className="text-red-600 hover:underline"
+                    className="text-danger hover:underline"
                   >
                     Obriši
                   </button>
@@ -135,7 +135,7 @@ export function Promocije() {
             </li>
           );
         })}
-        {promotions?.length === 0 && <p className="text-sm text-neutral-400">Još nema promocija.</p>}
+        {promotions?.length === 0 && <p className="text-sm text-warm-400">Još nema promocija.</p>}
       </ul>
     </div>
   );

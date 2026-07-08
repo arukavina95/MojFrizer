@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { strings } from "../lib/strings";
 import { supabase } from "../lib/supabase";
+import { prevediGresku } from "../lib/prijevod-gresaka";
 
 export function Login() {
   const [email, setEmail] = useState("");
@@ -14,16 +15,16 @@ export function Login() {
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password: lozinka });
     setLoading(false);
-    if (error) setGreska(error.message);
+    if (error) setGreska(prevediGresku(error.message));
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <form onSubmit={handleSubmit} className="flex w-80 flex-col gap-3">
-        <h1 className="mb-2 text-2xl font-semibold">{strings.login.naslov}</h1>
+    <div className="flex min-h-screen items-center justify-center bg-warm-50 dark:bg-warm-900">
+      <form onSubmit={handleSubmit} className="flex w-80 flex-col gap-3 rounded-2xl bg-white p-8 shadow-sm dark:bg-warm-800">
+        <h1 className="mb-2 text-2xl font-extrabold text-primary-600">{strings.login.naslov}</h1>
 
         <input
-          className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+          className="rounded-xl border border-warm-200 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none dark:border-warm-800 dark:bg-warm-900"
           type="email"
           placeholder={strings.login.email}
           value={email}
@@ -31,7 +32,7 @@ export function Login() {
           autoComplete="email"
         />
         <input
-          className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+          className="rounded-xl border border-warm-200 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none dark:border-warm-800 dark:bg-warm-900"
           type="password"
           placeholder={strings.login.lozinka}
           value={lozinka}
@@ -39,12 +40,12 @@ export function Login() {
           autoComplete="current-password"
         />
 
-        {greska && <p className="text-sm text-red-600">{greska}</p>}
+        {greska && <p className="text-sm text-danger">{greska}</p>}
 
         <button
           type="submit"
           disabled={loading}
-          className="rounded-md bg-neutral-900 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="rounded-xl bg-primary-500 py-2 text-sm font-bold text-white transition hover:bg-primary-600 disabled:opacity-50"
         >
           {loading ? "..." : strings.login.prijaviSe}
         </button>

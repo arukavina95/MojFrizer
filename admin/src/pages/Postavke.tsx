@@ -49,49 +49,49 @@ export function Postavke() {
     setTimeout(() => setSpremljeno(false), 2000);
   }
 
-  if (isLoading) return <p className="text-sm text-neutral-500">Učitavanje...</p>;
+  if (isLoading) return <p className="text-sm text-warm-600">Učitavanje...</p>;
 
   return (
     <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{strings.nav.postavke}</h1>
+      <h1 className="text-2xl font-extrabold text-warm-900 dark:text-white">{strings.nav.postavke}</h1>
 
       <div className="flex flex-col">
-        <label className="text-xs text-neutral-500">Naziv salona</label>
-        <input className="rounded-md border border-neutral-300 px-2 py-1 text-sm" value={naziv} onChange={(e) => setNaziv(e.target.value)} />
+        <label className="text-xs text-warm-600 dark:text-warm-400">Naziv salona</label>
+        <input className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900" value={naziv} onChange={(e) => setNaziv(e.target.value)} />
       </div>
       <div className="flex flex-col">
-        <label className="text-xs text-neutral-500">Adresa</label>
-        <input className="rounded-md border border-neutral-300 px-2 py-1 text-sm" value={adresa} onChange={(e) => setAdresa(e.target.value)} />
+        <label className="text-xs text-warm-600 dark:text-warm-400">Adresa</label>
+        <input className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900" value={adresa} onChange={(e) => setAdresa(e.target.value)} />
       </div>
       <div className="flex flex-col">
-        <label className="text-xs text-neutral-500">Telefon</label>
-        <input className="rounded-md border border-neutral-300 px-2 py-1 text-sm" value={telefon} onChange={(e) => setTelefon(e.target.value)} />
+        <label className="text-xs text-warm-600 dark:text-warm-400">Telefon</label>
+        <input className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900" value={telefon} onChange={(e) => setTelefon(e.target.value)} />
       </div>
 
       <div className="grid grid-cols-3 gap-2">
         <div className="flex flex-col">
-          <label className="text-xs text-neutral-500">Min. najava (h)</label>
+          <label className="text-xs text-warm-600 dark:text-warm-400">Min. najava (h)</label>
           <input
             type="number"
-            className="rounded-md border border-neutral-300 px-2 py-1 text-sm"
+            className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
             value={minimalnaNajava}
             onChange={(e) => setMinimalnaNajava(e.target.value)}
           />
         </div>
         <div className="flex flex-col">
-          <label className="text-xs text-neutral-500">Max dana unaprijed</label>
+          <label className="text-xs text-warm-600 dark:text-warm-400">Max dana unaprijed</label>
           <input
             type="number"
-            className="rounded-md border border-neutral-300 px-2 py-1 text-sm"
+            className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
             value={maxDana}
             onChange={(e) => setMaxDana(e.target.value)}
           />
         </div>
         <div className="flex flex-col">
-          <label className="text-xs text-neutral-500">Otkazivanje (h prije)</label>
+          <label className="text-xs text-warm-600 dark:text-warm-400">Otkazivanje (h prije)</label>
           <input
             type="number"
-            className="rounded-md border border-neutral-300 px-2 py-1 text-sm"
+            className="rounded-xl border border-warm-200 px-2 py-1 text-sm dark:border-warm-800 dark:bg-warm-900"
             value={pravilaOtkazivanja}
             onChange={(e) => setPravilaOtkazivanja(e.target.value)}
           />
@@ -118,14 +118,14 @@ export function Postavke() {
                   <>
                     <input
                       type="time"
-                      className="rounded-md border border-neutral-300 px-1 py-0.5"
+                      className="rounded-lg border border-warm-200 px-1 py-0.5 dark:border-warm-800 dark:bg-warm-900"
                       value={vrijednost!.od}
                       onChange={(e) => postaviDan(dan, { ...vrijednost!, od: e.target.value })}
                     />
                     <span>—</span>
                     <input
                       type="time"
-                      className="rounded-md border border-neutral-300 px-1 py-0.5"
+                      className="rounded-lg border border-warm-200 px-1 py-0.5 dark:border-warm-800 dark:bg-warm-900"
                       value={vrijednost!.do}
                       onChange={(e) => postaviDan(dan, { ...vrijednost!, do: e.target.value })}
                     />
@@ -137,10 +137,10 @@ export function Postavke() {
         </div>
       </div>
 
-      <button type="submit" disabled={updateSettings.isPending} className="w-fit rounded-md bg-neutral-900 px-4 py-1.5 text-sm text-white">
+      <button type="submit" disabled={updateSettings.isPending} className="w-fit rounded-xl bg-primary-500 px-4 py-1.5 text-sm font-bold text-white hover:bg-primary-600">
         {updateSettings.isPending ? "Spremanje..." : "Spremi postavke"}
       </button>
-      {spremljeno && <p className="text-sm text-emerald-600">Spremljeno.</p>}
+      {spremljeno && <p className="text-sm text-success">Spremljeno.</p>}
     </form>
   );
 }
