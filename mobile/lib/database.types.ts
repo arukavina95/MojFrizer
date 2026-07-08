@@ -81,13 +81,15 @@ export type Database = {
           created_at: string
           datum: string
           id: string
+          klijent_ime: string | null
+          klijent_telefon: string | null
           napomena_klijenta: string | null
           staff_id: string
           status: Database["public"]["Enums"]["booking_status"]
           ukupna_cijena: number
           ukupno_trajanje_min: number
           updated_at: string
-          user_id: string
+          user_id: string | null
           vrijeme_do: string
           vrijeme_od: string
         }
@@ -95,13 +97,15 @@ export type Database = {
           created_at?: string
           datum: string
           id?: string
+          klijent_ime?: string | null
+          klijent_telefon?: string | null
           napomena_klijenta?: string | null
           staff_id: string
           status?: Database["public"]["Enums"]["booking_status"]
           ukupna_cijena: number
           ukupno_trajanje_min: number
           updated_at?: string
-          user_id: string
+          user_id?: string | null
           vrijeme_do: string
           vrijeme_od: string
         }
@@ -109,13 +113,15 @@ export type Database = {
           created_at?: string
           datum?: string
           id?: string
+          klijent_ime?: string | null
+          klijent_telefon?: string | null
           napomena_klijenta?: string | null
           staff_id?: string
           status?: Database["public"]["Enums"]["booking_status"]
           ukupna_cijena?: number
           ukupno_trajanje_min?: number
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
           vrijeme_do?: string
           vrijeme_od?: string
         }
@@ -501,19 +507,56 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      cancel_booking: {
-        Args: { p_booking_id: string }
+      admin_create_booking: {
+        Args: {
+          p_datum: string
+          p_klijent_ime?: string
+          p_klijent_telefon?: string
+          p_napomena?: string
+          p_staff_id: string
+          p_status?: Database["public"]["Enums"]["booking_status"]
+          p_stavke: Json
+          p_user_id?: string
+          p_vrijeme_od: string
+        }
         Returns: {
           created_at: string
           datum: string
           id: string
+          klijent_ime: string | null
+          klijent_telefon: string | null
           napomena_klijenta: string | null
           staff_id: string
           status: Database["public"]["Enums"]["booking_status"]
           ukupna_cijena: number
           ukupno_trajanje_min: number
           updated_at: string
-          user_id: string
+          user_id: string | null
+          vrijeme_do: string
+          vrijeme_od: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "bookings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      cancel_booking: {
+        Args: { p_booking_id: string }
+        Returns: {
+          created_at: string
+          datum: string
+          id: string
+          klijent_ime: string | null
+          klijent_telefon: string | null
+          napomena_klijenta: string | null
+          staff_id: string
+          status: Database["public"]["Enums"]["booking_status"]
+          ukupna_cijena: number
+          ukupno_trajanje_min: number
+          updated_at: string
+          user_id: string | null
           vrijeme_do: string
           vrijeme_od: string
         }
@@ -536,13 +579,15 @@ export type Database = {
           created_at: string
           datum: string
           id: string
+          klijent_ime: string | null
+          klijent_telefon: string | null
           napomena_klijenta: string | null
           staff_id: string
           status: Database["public"]["Enums"]["booking_status"]
           ukupna_cijena: number
           ukupno_trajanje_min: number
           updated_at: string
-          user_id: string
+          user_id: string | null
           vrijeme_do: string
           vrijeme_od: string
         }
