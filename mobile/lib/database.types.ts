@@ -84,6 +84,8 @@ export type Database = {
           klijent_ime: string | null
           klijent_telefon: string | null
           napomena_klijenta: string | null
+          podsjetnik_24h_poslan: boolean
+          podsjetnik_2h_poslan: boolean
           staff_id: string
           status: Database["public"]["Enums"]["booking_status"]
           ukupna_cijena: number
@@ -100,6 +102,8 @@ export type Database = {
           klijent_ime?: string | null
           klijent_telefon?: string | null
           napomena_klijenta?: string | null
+          podsjetnik_24h_poslan?: boolean
+          podsjetnik_2h_poslan?: boolean
           staff_id: string
           status?: Database["public"]["Enums"]["booking_status"]
           ukupna_cijena: number
@@ -116,6 +120,8 @@ export type Database = {
           klijent_ime?: string | null
           klijent_telefon?: string | null
           napomena_klijenta?: string | null
+          podsjetnik_24h_poslan?: boolean
+          podsjetnik_2h_poslan?: boolean
           staff_id?: string
           status?: Database["public"]["Enums"]["booking_status"]
           ukupna_cijena?: number
@@ -526,6 +532,8 @@ export type Database = {
           klijent_ime: string | null
           klijent_telefon: string | null
           napomena_klijenta: string | null
+          podsjetnik_24h_poslan: boolean
+          podsjetnik_2h_poslan: boolean
           staff_id: string
           status: Database["public"]["Enums"]["booking_status"]
           ukupna_cijena: number
@@ -551,6 +559,8 @@ export type Database = {
           klijent_ime: string | null
           klijent_telefon: string | null
           napomena_klijenta: string | null
+          podsjetnik_24h_poslan: boolean
+          podsjetnik_2h_poslan: boolean
           staff_id: string
           status: Database["public"]["Enums"]["booking_status"]
           ukupna_cijena: number
@@ -582,6 +592,8 @@ export type Database = {
           klijent_ime: string | null
           klijent_telefon: string | null
           napomena_klijenta: string | null
+          podsjetnik_24h_poslan: boolean
+          podsjetnik_2h_poslan: boolean
           staff_id: string
           status: Database["public"]["Enums"]["booking_status"]
           ukupna_cijena: number
@@ -600,6 +612,16 @@ export type Database = {
       }
       current_staff_id: { Args: never; Returns: string }
       is_admin: { Args: never; Returns: boolean }
+      posalji_podsjetnike: { Args: never; Returns: undefined }
+      posalji_push_notifikaciju: {
+        Args: {
+          p_data?: Json
+          p_naslov: string
+          p_push_token: string
+          p_tijelo: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       booking_status:

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
+import { registriralSeZaPushNotifikacije } from "./notifications";
 
 type AuthContextValue = {
   session: Session | null;
@@ -25,6 +26,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
     return () => subscription.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    registriralSeZaPushNotifikacije().then((token) => {
+      if (token) {
+        supabase.from("profiles").update({ push_token: token }).eq("id", session.user.id);
+      }
+    });
+  }, [session?.user.id]);
 
   return <AuthContext.Provider value={{ session, loading }}>{children}</AuthContext.Provider>;
 }
