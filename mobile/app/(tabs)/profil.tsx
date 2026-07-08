@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Linking, Pressable, StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -64,6 +64,18 @@ export default function ProfilScreen() {
       <Pressable style={styles.infoLink} onPress={() => router.push('/info')}>
         <ThemedText type="link">{strings.info.naslov}</ThemedText>
       </Pressable>
+
+      {!!process.env.EXPO_PUBLIC_PRIVACY_URL && (
+        <Pressable style={styles.infoLink} onPress={() => Linking.openURL(process.env.EXPO_PUBLIC_PRIVACY_URL!)}>
+          <ThemedText type="link">Pravila privatnosti</ThemedText>
+        </Pressable>
+      )}
+
+      {!!process.env.EXPO_PUBLIC_TERMS_URL && (
+        <Pressable style={styles.infoLink} onPress={() => Linking.openURL(process.env.EXPO_PUBLIC_TERMS_URL!)}>
+          <ThemedText type="link">Uvjeti korištenja</ThemedText>
+        </Pressable>
+      )}
 
       <Pressable style={styles.odjavaButton} onPress={() => supabase.auth.signOut()}>
         <ThemedText>{strings.profil.odjava}</ThemedText>

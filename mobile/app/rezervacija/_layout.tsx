@@ -4,7 +4,7 @@ import { Colors } from "@/constants/Colors";
 import { useColorScheme } from "@/hooks/useColorScheme";
 
 export default function RezervacijaLayout() {
-  const theme = Colors[useColorScheme() ?? "light"];
+  const theme = Colors[useColorScheme() === "dark" ? "dark" : "light"];
 
   return (
     <Stack

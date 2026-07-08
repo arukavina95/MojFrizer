@@ -9,7 +9,7 @@ import { strings } from '@/lib/strings';
 export default function TabLayout() {
   const colorScheme = useColorScheme();
 
-  const theme = Colors[colorScheme ?? 'light'];
+  const theme = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
 
   return (
     <Tabs

@@ -10,11 +10,15 @@ import { Frizeri } from './pages/Frizeri'
 import { Klijenti } from './pages/Klijenti'
 import { Promocije } from './pages/Promocije'
 import { Postavke } from './pages/Postavke'
+import { Privacy } from './pages/Privacy'
+import { Terms } from './pages/Terms'
 
 function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/terms" element={<Terms />} />
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route path="/" element={<Dashboard />} />
