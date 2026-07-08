@@ -1,12 +1,26 @@
+import { useMemo } from 'react';
+import { useRouter } from 'expo-router';
 import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { strings } from '@/lib/strings';
-import { useStaff, type Staff } from '@/lib/queries/staff';
+import { useStaffZaUsluge, type Staff } from '@/lib/queries/staff';
+import { useCart } from '@/lib/cart-context';
 
 export default function OdabirFrizeraScreen() {
-  const { data: staff, isLoading } = useStaff();
+  const router = useRouter();
+  const { items, setStaffId } = useCart();
+  const serviceIds = useMemo(() => [...new Set(items.map((i) => i.serviceId))], [items]);
+  const { data: staff, isLoading } = useStaffZaUsluge(serviceIds);
+
+  if (items.length === 0) {
+    return (
+      <ThemedView style={styles.centered}>
+        <ThemedText>Prvo odaberite barem jednu uslugu.</ThemedText>
+      </ThemedView>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -16,6 +30,11 @@ export default function OdabirFrizeraScreen() {
     );
   }
 
+  function odaberi(staffId: string | null) {
+    setStaffId(staffId);
+    router.push('/rezervacija/termin');
+  }
+
   return (
     <ThemedView style={styles.container}>
       <FlatList
@@ -23,12 +42,15 @@ export default function OdabirFrizeraScreen() {
         data={staff ?? []}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
-          <Pressable style={styles.bilokoji}>
+          <Pressable style={styles.bilokoji} onPress={() => odaberi(null)}>
             <ThemedText type="defaultSemiBold">{strings.frizeri.bilokojiFrizer}</ThemedText>
           </Pressable>
         }
+        ListEmptyComponent={
+          <ThemedText style={styles.prazno}>Nijedan frizer trenutno ne radi sve odabrane usluge.</ThemedText>
+        }
         renderItem={({ item }: { item: Staff }) => (
-          <Pressable style={styles.kartica}>
+          <Pressable style={styles.kartica} onPress={() => odaberi(item.id)}>
             {item.foto_url ? (
               <Image source={{ uri: item.foto_url }} style={styles.foto} />
             ) : (
@@ -47,8 +69,9 @@ export default function OdabirFrizeraScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   list: { padding: 16, gap: 10 },
+  prazno: { textAlign: 'center', marginTop: 24, opacity: 0.6 },
   bilokoji: {
     padding: 14,
     borderRadius: 10,

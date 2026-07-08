@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
+import { CartBar } from '@/components/CartBar';
 import { strings } from '@/lib/strings';
 import { useServices, type Service } from '@/lib/queries/services';
 
@@ -56,6 +57,7 @@ export default function UslugeScreen() {
           )
         }
       />
+      <CartBar />
     </ThemedView>
   );
 }

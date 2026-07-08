@@ -1,17 +1,144 @@
-import { StyleSheet } from 'react-native';
+import { useMemo, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useQueries, useQuery } from '@tanstack/react-query';
+import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { strings } from '@/lib/strings';
+import { useCart } from '@/lib/cart-context';
+import { useStaffZaUsluge, type Staff } from '@/lib/queries/staff';
+import { dohvatiSlobodneSlotove } from '@/lib/queries/schedule';
+
+function sljedecihNDana(n: number): string[] {
+  const datumi: string[] = [];
+  const danas = new Date();
+  for (let i = 0; i < n; i++) {
+    const d = new Date(danas);
+    d.setDate(danas.getDate() + i);
+    datumi.push(d.toISOString().slice(0, 10));
+  }
+  return datumi;
+}
+
+function formatirajDan(datumISO: string): { dan: string; broj: string } {
+  const d = new Date(datumISO + 'T00:00:00');
+  const dani = ['Ned', 'Pon', 'Uto', 'Sri', 'Čet', 'Pet', 'Sub'];
+  return { dan: dani[d.getDay()], broj: String(d.getDate()) };
+}
 
 export default function OdabirTerminaScreen() {
+  const router = useRouter();
+  const { items, staffId, ukupnoTrajanjeMin, setStaffId, setTermin } = useCart();
+  const serviceIds = useMemo(() => [...new Set(items.map((i) => i.serviceId))], [items]);
+  const [odabraniDatum, setOdabraniDatum] = useState(sljedecihNDana(1)[0]);
+  const dani = useMemo(() => sljedecihNDana(21), []);
+
+  const { data: kandidati } = useStaffZaUsluge(staffId ? [] : serviceIds);
+  const kandidatIds: string[] = staffId ? [staffId] : (kandidati ?? []).map((s: Staff) => s.id);
+
+  const jedanFrizerUpit = useQuery<string[]>({
+    queryKey: ['slobodni-slotovi', staffId, odabraniDatum, ukupnoTrajanjeMin],
+    queryFn: () => dohvatiSlobodneSlotove(staffId!, odabraniDatum, ukupnoTrajanjeMin),
+    enabled: !!staffId,
+  });
+
+  const viseFrizeraUpiti = useQueries({
+    queries: (!staffId ? kandidatIds : []).map((id: string) => ({
+      queryKey: ['slobodni-slotovi', id, odabraniDatum, ukupnoTrajanjeMin],
+      queryFn: (): Promise<string[]> => dohvatiSlobodneSlotove(id, odabraniDatum, ukupnoTrajanjeMin),
+    })),
+  });
+
+  const ucitavanje = staffId ? jedanFrizerUpit.isLoading : viseFrizeraUpiti.some((q) => q.isLoading);
+
+  // Za "bilo koji frizer": mapiraj svaki slobodan termin na prvog dostupnog frizera.
+  const slotoviSaFrizerom = useMemo(() => {
+    if (staffId) {
+      return (jedanFrizerUpit.data ?? []).map((vrijeme: string) => ({ vrijeme, staffId }));
+    }
+    const mapa = new Map<string, string>();
+    kandidatIds.forEach((id: string, index: number) => {
+      const slotovi: string[] = (viseFrizeraUpiti[index]?.data as string[]) ?? [];
+      for (const vrijeme of slotovi) {
+        if (!mapa.has(vrijeme)) mapa.set(vrijeme, id);
+      }
+    });
+    return [...mapa.entries()]
+      .sort(([a]: [string, string], [b]: [string, string]) => a.localeCompare(b))
+      .map(([vrijeme, id]: [string, string]) => ({ vrijeme, staffId: id }));
+  }, [staffId, jedanFrizerUpit.data, viseFrizeraUpiti, kandidatIds]);
+
+  function odaberiSlot(vrijeme: string, resolvedStaffId: string) {
+    if (!staffId) setStaffId(resolvedStaffId);
+    setTermin(odabraniDatum, vrijeme);
+    router.push('/rezervacija/sazetak');
+  }
+
   return (
     <ThemedView style={styles.container}>
-      <ThemedText type="title">{strings.termin.naslov}</ThemedText>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.daniScroll}>
+        {dani.map((datum) => {
+          const { dan, broj } = formatirajDan(datum);
+          const aktivan = datum === odabraniDatum;
+          return (
+            <Pressable
+              key={datum}
+              style={[styles.danItem, aktivan && styles.danItemAktivan]}
+              onPress={() => setOdabraniDatum(datum)}
+            >
+              <ThemedText style={aktivan ? styles.danTekstAktivan : undefined}>{dan}</ThemedText>
+              <ThemedText style={aktivan ? styles.danTekstAktivan : undefined} type="defaultSemiBold">
+                {broj}
+              </ThemedText>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      {ucitavanje ? (
+        <ActivityIndicator style={{ marginTop: 24 }} />
+      ) : (
+        <FlatList
+          contentContainerStyle={styles.list}
+          data={slotoviSaFrizerom}
+          keyExtractor={(item) => item.vrijeme}
+          ListEmptyComponent={<ThemedText style={styles.prazno}>Nema slobodnih termina ovog dana.</ThemedText>}
+          numColumns={3}
+          renderItem={({ item }) => (
+            <Pressable style={styles.slot} onPress={() => odaberiSlot(item.vrijeme, item.staffId)}>
+              <ThemedText>{item.vrijeme}</ThemedText>
+            </Pressable>
+          )}
+        />
+      )}
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  container: { flex: 1 },
+  daniScroll: { flexGrow: 0, padding: 12 },
+  danItem: {
+    width: 52,
+    alignItems: 'center',
+    paddingVertical: 8,
+    marginRight: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#ccc',
+  },
+  danItemAktivan: { backgroundColor: '#111', borderColor: '#111' },
+  danTekstAktivan: { color: '#fff' },
+  list: { padding: 12, gap: 8 },
+  prazno: { textAlign: 'center', marginTop: 24, opacity: 0.6 },
+  slot: {
+    flex: 1,
+    margin: 4,
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    alignItems: 'center',
+  },
 });
