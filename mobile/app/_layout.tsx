@@ -24,9 +24,9 @@ function RootLayoutNav() {
 
     const inAuthGroup = segments[0] === '(auth)';
 
-    if (!session && !inAuthGroup) {
-      router.replace('/(auth)/prijava');
-    } else if (session && inAuthGroup) {
+    // Gost smije pregledavati usluge/frizere bez prijave (SPEC odjeljak 3);
+    // samo (auth) ekrani se preskaču kad je korisnik već prijavljen.
+    if (session && inAuthGroup) {
       router.replace('/(tabs)');
     }
   }, [session, loading, segments, router]);
@@ -36,6 +36,7 @@ function RootLayoutNav() {
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="rezervacija" options={{ headerShown: false }} />
+      <Stack.Screen name="usluga/[id]" options={{ title: '' }} />
       <Stack.Screen name="info" options={{ title: 'Info i kontakt' }} />
       <Stack.Screen name="+not-found" />
     </Stack>

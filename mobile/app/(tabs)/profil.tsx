@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from "react
 
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
+import { RequireAuthPrompt } from "@/components/RequireAuthPrompt";
 import { strings } from "@/lib/strings";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
@@ -24,6 +25,10 @@ export default function ProfilScreen() {
       setTelefon(profile.telefon ?? "");
     }
   }, [profile]);
+
+  if (!session) {
+    return <RequireAuthPrompt poruka="Prijavite se da uredite svoj profil." />;
+  }
 
   if (isLoading) {
     return (

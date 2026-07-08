@@ -1,17 +1,78 @@
-import { StyleSheet } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { strings } from '@/lib/strings';
+import { useServices, type Service } from '@/lib/queries/services';
+
+type ListItem = { type: 'kategorija'; naziv: string } | { type: 'usluga'; service: Service };
 
 export default function UslugeScreen() {
+  const router = useRouter();
+  const { data: services, isLoading } = useServices();
+
+  if (isLoading) {
+    return (
+      <ThemedView style={styles.centered}>
+        <ActivityIndicator />
+      </ThemedView>
+    );
+  }
+
+  const items: ListItem[] = [];
+  let zadnjaKategorija = '';
+  for (const service of services ?? []) {
+    if (service.kategorija !== zadnjaKategorija) {
+      items.push({ type: 'kategorija', naziv: service.kategorija });
+      zadnjaKategorija = service.kategorija;
+    }
+    items.push({ type: 'usluga', service });
+  }
+
   return (
     <ThemedView style={styles.container}>
-      <ThemedText type="title">{strings.usluge.naslov}</ThemedText>
+      <FlatList
+        contentContainerStyle={styles.list}
+        data={items}
+        keyExtractor={(item, index) => (item.type === 'kategorija' ? `k-${item.naziv}` : item.service.id) + index}
+        ListHeaderComponent={<ThemedText type="title">{strings.usluge.naslov}</ThemedText>}
+        renderItem={({ item }) =>
+          item.type === 'kategorija' ? (
+            <ThemedText type="subtitle" style={styles.kategorija}>
+              {item.naziv}
+            </ThemedText>
+          ) : (
+            <Pressable
+              style={styles.usluga}
+              onPress={() => router.push({ pathname: '/usluga/[id]', params: { id: item.service.id } })}
+            >
+              <View style={{ flex: 1 }}>
+                <ThemedText style={styles.uslugaNaziv}>{item.service.naziv}</ThemedText>
+                <ThemedText style={styles.uslugaMeta}>{item.service.trajanje_min} min</ThemedText>
+              </View>
+              <ThemedText style={styles.uslugaCijena}>{item.service.cijena} €</ThemedText>
+            </Pressable>
+          )
+        }
+      />
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  container: { flex: 1 },
+  centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  list: { padding: 16, gap: 4 },
+  kategorija: { marginTop: 16, marginBottom: 4 },
+  usluga: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#ccc',
+  },
+  uslugaNaziv: { fontSize: 16 },
+  uslugaMeta: { fontSize: 13, opacity: 0.6 },
+  uslugaCijena: { fontSize: 16, fontWeight: '600' },
 });
