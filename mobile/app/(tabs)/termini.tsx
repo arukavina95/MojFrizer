@@ -4,6 +4,8 @@ import { ActivityIndicator, Alert, Pressable, SectionList, StyleSheet, View } fr
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { RequireAuthPrompt } from '@/components/RequireAuthPrompt';
+import { Skeleton } from '@/components/Skeleton';
+import { ErrorState } from '@/components/ErrorState';
 import { strings } from '@/lib/strings';
 import { useAuth } from '@/lib/auth-context';
 import { useMojiTermini, useOtkaziTermin, type MojTermin } from '@/lib/queries/bookings';
@@ -18,7 +20,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 export default function MojiTerminiScreen() {
   const { session } = useAuth();
-  const { data: termini, isLoading } = useMojiTermini(session?.user.id);
+  const { data: termini, isLoading, isError, refetch } = useMojiTermini(session?.user.id);
   const otkaziTermin = useOtkaziTermin();
   const [otkazivanjeId, setOtkazivanjeId] = useState<string | null>(null);
 
@@ -43,10 +45,16 @@ export default function MojiTerminiScreen() {
 
   if (isLoading) {
     return (
-      <ThemedView style={styles.centered}>
-        <ActivityIndicator />
+      <ThemedView style={styles.list}>
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Skeleton key={i} style={styles.skeletonKartica} />
+        ))}
       </ThemedView>
     );
+  }
+
+  if (isError) {
+    return <ErrorState onRetry={() => refetch()} />;
   }
 
   function otkazi(termin: MojTermin) {
@@ -124,6 +132,7 @@ const styles = StyleSheet.create({
   list: { padding: 16, gap: 8 },
   sekcija: { marginTop: 16, marginBottom: 6 },
   prazno: { textAlign: 'center', marginTop: 24, opacity: 0.6 },
+  skeletonKartica: { height: 90, borderRadius: 10 },
   kartica: {
     borderWidth: 1,
     borderColor: '#ccc',

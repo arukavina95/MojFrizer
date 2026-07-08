@@ -26,6 +26,28 @@ export function useMojiTermini(userId: string | undefined) {
   });
 }
 
+export function useSljedeciTermin(userId: string | undefined) {
+  return useQuery({
+    queryKey: ["sljedeci-termin", userId],
+    queryFn: async () => {
+      const danas = new Date().toISOString().slice(0, 10);
+      const { data, error } = await supabase
+        .from("bookings")
+        .select("*, staff:staff_id(ime), booking_items(*, services(naziv))")
+        .eq("user_id", userId!)
+        .in("status", ["pending", "confirmed"])
+        .gte("datum", danas)
+        .order("datum", { ascending: true })
+        .order("vrijeme_od", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return data as unknown as MojTermin | null;
+    },
+    enabled: !!userId,
+  });
+}
+
 export function useOtkaziTermin() {
   const queryClient = useQueryClient();
   return useMutation({

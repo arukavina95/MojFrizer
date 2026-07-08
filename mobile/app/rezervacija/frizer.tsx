@@ -1,9 +1,11 @@
 import { useMemo } from 'react';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
+import { Skeleton } from '@/components/Skeleton';
+import { ErrorState } from '@/components/ErrorState';
 import { strings } from '@/lib/strings';
 import { useStaffZaUsluge, type Staff } from '@/lib/queries/staff';
 import { useCart } from '@/lib/cart-context';
@@ -12,7 +14,7 @@ export default function OdabirFrizeraScreen() {
   const router = useRouter();
   const { items, setStaffId } = useCart();
   const serviceIds = useMemo(() => [...new Set(items.map((i) => i.serviceId))], [items]);
-  const { data: staff, isLoading } = useStaffZaUsluge(serviceIds);
+  const { data: staff, isLoading, isError, refetch } = useStaffZaUsluge(serviceIds);
 
   if (items.length === 0) {
     return (
@@ -24,10 +26,16 @@ export default function OdabirFrizeraScreen() {
 
   if (isLoading) {
     return (
-      <ThemedView style={styles.centered}>
-        <ActivityIndicator />
+      <ThemedView style={styles.list}>
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Skeleton key={i} style={styles.skeletonKartica} />
+        ))}
       </ThemedView>
     );
+  }
+
+  if (isError) {
+    return <ErrorState onRetry={() => refetch()} />;
   }
 
   function odaberi(staffId: string | null) {
@@ -92,4 +100,5 @@ const styles = StyleSheet.create({
   foto: { width: 56, height: 56, borderRadius: 28 },
   fotoPlaceholder: { backgroundColor: '#ddd' },
   bio: { fontSize: 13, opacity: 0.7 },
+  skeletonKartica: { height: 80, borderRadius: 10 },
 });

@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from "react
 import { ThemedText } from "@/components/ThemedText";
 import { strings } from "@/lib/strings";
 import { supabase } from "@/lib/supabase";
+import { prevediGresku } from "@/lib/prijevod-gresaka";
 
 export default function RegistracijaScreen() {
   const [ime, setIme] = useState("");
@@ -23,7 +24,7 @@ export default function RegistracijaScreen() {
       options: { data: { ime, prezime, telefon } },
     });
     setLoading(false);
-    if (error) setGreska(error.message);
+    if (error) setGreska(prevediGresku(error.message));
   }
 
   return (

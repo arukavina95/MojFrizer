@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
+import { Skeleton } from '@/components/Skeleton';
+import { ErrorState } from '@/components/ErrorState';
 import { strings } from '@/lib/strings';
 import { useCart } from '@/lib/cart-context';
 import { useStaffZaUsluge, type Staff } from '@/lib/queries/staff';
@@ -51,6 +53,15 @@ export default function OdabirTerminaScreen() {
   });
 
   const ucitavanje = staffId ? jedanFrizerUpit.isLoading : viseFrizeraUpiti.some((q) => q.isLoading);
+  const greska = staffId ? jedanFrizerUpit.isError : viseFrizeraUpiti.some((q) => q.isError);
+
+  function ponoviUcitavanje() {
+    if (staffId) {
+      jedanFrizerUpit.refetch();
+    } else {
+      viseFrizeraUpiti.forEach((q) => q.refetch());
+    }
+  }
 
   // Za "bilo koji frizer": mapiraj svaki slobodan termin na prvog dostupnog frizera.
   const slotoviSaFrizerom = useMemo(() => {
@@ -97,7 +108,13 @@ export default function OdabirTerminaScreen() {
       </ScrollView>
 
       {ucitavanje ? (
-        <ActivityIndicator style={{ marginTop: 24 }} />
+        <View style={styles.list}>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} style={styles.skeletonSlot} />
+          ))}
+        </View>
+      ) : greska ? (
+        <ErrorState onRetry={ponoviUcitavanje} />
       ) : (
         <FlatList
           contentContainerStyle={styles.list}
@@ -141,4 +158,5 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
     alignItems: 'center',
   },
+  skeletonSlot: { width: '31%', height: 44, marginRight: '2%', marginBottom: 8, borderRadius: 8 },
 });

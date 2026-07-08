@@ -1,9 +1,11 @@
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { CartBar } from '@/components/CartBar';
+import { Skeleton } from '@/components/Skeleton';
+import { ErrorState } from '@/components/ErrorState';
 import { strings } from '@/lib/strings';
 import { useServices, type Service } from '@/lib/queries/services';
 
@@ -11,14 +13,20 @@ type ListItem = { type: 'kategorija'; naziv: string } | { type: 'usluga'; servic
 
 export default function UslugeScreen() {
   const router = useRouter();
-  const { data: services, isLoading } = useServices();
+  const { data: services, isLoading, isError, refetch } = useServices();
 
   if (isLoading) {
     return (
-      <ThemedView style={styles.centered}>
-        <ActivityIndicator />
+      <ThemedView style={styles.list}>
+        {Array.from({ length: 6 }).map((_, i) => (
+          <Skeleton key={i} style={styles.skeletonRedak} />
+        ))}
       </ThemedView>
     );
+  }
+
+  if (isError) {
+    return <ErrorState onRetry={() => refetch()} />;
   }
 
   const items: ListItem[] = [];
@@ -66,6 +74,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { padding: 16, gap: 4 },
+  skeletonRedak: { height: 52, marginBottom: 8 },
   kategorija: { marginTop: 16, marginBottom: 4 },
   usluga: {
     flexDirection: 'row',

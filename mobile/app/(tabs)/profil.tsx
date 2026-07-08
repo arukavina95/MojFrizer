@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { ThemedText } from "@/components/ThemedText";
@@ -10,6 +11,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useProfile, useUpdateProfile } from "@/lib/queries/profile";
 
 export default function ProfilScreen() {
+  const router = useRouter();
   const { session } = useAuth();
   const { data: profile, isLoading } = useProfile(session?.user.id);
   const updateProfile = useUpdateProfile(session?.user.id);
@@ -64,6 +66,10 @@ export default function ProfilScreen() {
         )}
       </Pressable>
 
+      <Pressable style={styles.infoLink} onPress={() => router.push('/info')}>
+        <ThemedText>{strings.info.naslov}</ThemedText>
+      </Pressable>
+
       <Pressable style={styles.odjavaButton} onPress={() => supabase.auth.signOut()}>
         <ThemedText>{strings.profil.odjava}</ThemedText>
       </Pressable>
@@ -88,5 +94,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   buttonText: { color: "#fff", fontWeight: "600" },
-  odjavaButton: { marginTop: 16, alignItems: "center" },
+  infoLink: { marginTop: 16, alignItems: "center" },
+  odjavaButton: { marginTop: 12, alignItems: "center" },
 });

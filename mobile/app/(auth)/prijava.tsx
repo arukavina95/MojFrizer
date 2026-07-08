@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from "react
 import { ThemedText } from "@/components/ThemedText";
 import { strings } from "@/lib/strings";
 import { supabase } from "@/lib/supabase";
+import { prevediGresku } from "@/lib/prijevod-gresaka";
 
 export default function PrijavaScreen() {
   const [email, setEmail] = useState("");
@@ -16,7 +17,7 @@ export default function PrijavaScreen() {
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password: lozinka });
     setLoading(false);
-    if (error) setGreska(error.message);
+    if (error) setGreska(prevediGresku(error.message));
   }
 
   return (
