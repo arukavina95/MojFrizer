@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { RequireAuth } from './components/RequireAuth'
 import { Login } from './pages/Login'
 import { Dashboard } from './pages/Dashboard'
 import { Kalendar } from './pages/Kalendar'
@@ -14,15 +15,17 @@ function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
-      <Route element={<Layout />}>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/kalendar" element={<Kalendar />} />
-        <Route path="/rezervacije" element={<Rezervacije />} />
-        <Route path="/usluge" element={<Usluge />} />
-        <Route path="/frizeri" element={<Frizeri />} />
-        <Route path="/klijenti" element={<Klijenti />} />
-        <Route path="/promocije" element={<Promocije />} />
-        <Route path="/postavke" element={<Postavke />} />
+      <Route element={<RequireAuth />}>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/kalendar" element={<Kalendar />} />
+          <Route path="/rezervacije" element={<Rezervacije />} />
+          <Route path="/usluge" element={<Usluge />} />
+          <Route path="/frizeri" element={<Frizeri />} />
+          <Route path="/klijenti" element={<Klijenti />} />
+          <Route path="/promocije" element={<Promocije />} />
+          <Route path="/postavke" element={<Postavke />} />
+        </Route>
       </Route>
     </Routes>
   )

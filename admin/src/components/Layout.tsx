@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { strings } from "../lib/strings";
+import { supabase } from "../lib/supabase";
 
 const navItems = [
   { to: "/", label: strings.nav.dashboard, end: true },
@@ -35,6 +36,12 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
+        <button
+          onClick={() => supabase.auth.signOut()}
+          className="mt-6 w-full rounded-md px-3 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-200 dark:text-neutral-300 dark:hover:bg-neutral-800"
+        >
+          {strings.nav.odjava}
+        </button>
       </aside>
       <main className="flex-1 p-6">
         <Outlet />
